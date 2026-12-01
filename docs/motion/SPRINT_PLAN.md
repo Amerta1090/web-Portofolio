@@ -8,7 +8,7 @@ One execution = one sprint. Do not start a second sprint in the same pass.
 
 ---
 
-Completed sprint sections live in `archive/SPRINT_PLAN-done.md`. Find the active one with `grep -n '^## MOTION-27' docs/motion/SPRINT_PLAN.md` and read only that section.
+Completed sprint sections live in `archive/SPRINT_PLAN-done.md`. Find the active one with `grep -n '^## MOTION-28' docs/motion/SPRINT_PLAN.md` and read only that section.
 
 ## MOTION-09 — Motion QA & budget sweep
 
@@ -165,29 +165,9 @@ follow-up sprint is created.
 
 ---
 
-## MOTION-27 — Build the approved design II: the operable exhibits
-
-**Status:** `READY` (2026-11-26, after MOTION-26)
-**Priority:** P0
-**Objective:** Make the three flagship exhibits run the owner's own artefacts in the browser, as the panel scored them.
-**Outcome:** Red Devil — minute/shots/xG/ground drive the six-coefficient Poisson GLM, curve + next-ten-minutes chance, caveat printed (ground p = 0.32); IJO PLIS — the saved Prophet models, market × horizon, 80 % band, trading days only; Tafsir — BM25 retrieval over the 1,896 passages for four questions, the unrun dense half named.
-
-**Known defects to close here (MOTION-20 findings):** Prophet emits negative weekend prices → trading days only, stated rule; Tafsir query encoder (1024-d) ≠ passage index (384-d) → BM25-only, said so in the caption; both "Live" demos 404 → label by what is true; outlier gaps drawn by a series-relative rule; caption claims computed by the same rule the chart draws.
-
-**Budget:** model/data files load only when the exhibit is visible or used (not in initial payload); reachable `/` increase recorded per exhibit; no main-thread work while off-screen.
-
-**Tasks**
-- [ ] M27.1 Data pipeline: model coefficients / saved forecasts / passage index produced by a build script from the repositories' artefacts (sources recorded), not hand-copied.
-- [ ] M27.2 Three exhibits as islands (`client:visible`), deterministic, reduced-motion still, no-JS still image + numbers.
-- [ ] M27.3 Defects above closed with tests that compute the caption from the drawn data.
-
-**DoD:** touched unit + e2e specs, payload per exhibit, docs, commit.
-
----
-
 ## MOTION-28 — Build the approved design III: journey, lab, contact + panel
 
-**Status:** `PLANNED` (2026-11-26)
+**Status:** `READY` (2026-12-01, after MOTION-27)
 **Priority:** P0
 **Objective:** Finish the home to the target and score it.
 **Outcome:** Journey as *side facts, wide paragraph* with a labelled time-axis bar chart (data triad, keyed); "How it connects" keeps the MOTION-21 map; lab as a draggable row of all 27 real stills with ← → controls; contact as the dark visit card on the dusk photograph with the lime "Email me".

@@ -34,6 +34,12 @@ export interface Project {
    * print a figure the project's own write-up does not state.
    */
   flagship_figure?: { value: string; caption: string };
+  /**
+   * MOTION-27: which operable instrument the home's flagship stage draws in
+   * place of the still. Only the three exhibits the sprint built are allowed,
+   * and `validate-data` requires each to be claimed exactly once.
+   */
+  exhibit?: "tafsir" | "red-devil" | "ijo";
   category?: "ml" | "iot" | "web" | "cli" | "devops";
   screenshots?: string[];
   readme_summary?: string;

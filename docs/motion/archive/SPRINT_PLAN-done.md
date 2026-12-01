@@ -1465,3 +1465,24 @@ repositories are recorded in `STORYBOARD.md` §Concept, not fixed here.
 
 ---
 
+
+---
+
+## MOTION-27 — Build the approved design II: the operable exhibits
+
+**Status:** `DONE` (2026-12-01) — the three exhibits run the owner's artefacts; next MOTION-28 `READY`
+**Priority:** P0
+**Objective:** Make the three flagship exhibits run the owner's own artefacts in the browser, as the panel scored them.
+**Outcome:** Red Devil — minute/shots/xG/ground drive the six-coefficient Poisson GLM, curve + next-ten-minutes chance, caveat printed (ground p = 0.32); IJO PLIS — the saved Prophet models, market × horizon, 80 % band, trading days only; Tafsir — BM25 retrieval over the 1,896 passages for four questions, the unrun dense half named.
+
+**Tasks**
+- [x] M27.1 `scripts/build-exhibits.py` writes `data/exhibits/{red-devil,ijo,tafsir}.json`, and every file records a `sources` block (relative path + SHA-256 + note) for each artefact it read. Read: Red Devil `app/models/poisson_model.pkl` (statsmodels Poisson GLM, `nobs` 2,268, ground `p = 0.3176`), `app/config.py` (step 5 min, max minute 90), `app/services/prediction.py`; IJO `media/models/{ihsg,usdidr}_prophet_model.joblib` via the service's `predict_from_model(periods=90)`; Tafsir `data/clean_dataset.csv` (1,896 rows), `dense_embeddings.npy` (1,896 × 1024), `embedding_index.csv`. `validate-data` now rejects a missing provenance block or a file that does not hold the shape the chart draws.
+- [x] M27.2 Three islands under `src/islands/exhibits/` (`client:visible`), each rendering only after mount; the SSR wrapper keeps the `client:visible` box (`astro-island` is `display: contents`). The still (image + caption) stays in server HTML and is hidden with `data-exhibit-live` once the instrument draws. Mobile and no-JS keep the still: the islands live in `.flagship-stage`, which is `display: none` below 1100 px and without JS. Instruments are static SVG (no transition, no RAF) — reduced motion is already the still. e2e `flagship-exhibits.spec.ts`: 6 tests (hydration, each control, unchanged `path d` under reduced motion, no control in the no-JS HTML).
+- [x] M27.3 Defects closed, each with a test that recomputes the claim from the drawn arrays: **trading days only** (IHSG 30-day: 26 weekend rows, all 26 negative — the chart drops them and the caption counts them from the same array); **gaps by a series-relative rule** (median |Δ|/prev × 10 → USD/IDR 5 gaps, IHSG 0; the caption branches and the test doubles the series to prove the rule is relative); **caption from the drawn data** (mutating `weekendDropped`/`gaps` changes the sentence); **"Live" 404s** — Red Devil case study `Deployment: Live` → `Offline`, outcome prose corrected, and both dead demo links removed from `projects.json` (link count 23 → 21, `signal-loom.test.ts` updated); **Tafsir BM25-only** stated with the measured dimensions.
+- [x] M27.4 Correction: the MOTION-20 "1024-d query encoder vs 384-d index" finding was stale. The shipped `dense_embeddings.npy` is `(1896, 1024)` and `app.py` encodes queries with `intfloat/multilingual-e5-large` (1024-d), so the two ends agree; `denseNote()` branches on the measured pair and names the real limit (encoder weights and an LM key are not on this page).
+
+**Budget:** initial `/` 189.8 → **189.7 KB** (data not in the initial payload); reachable 479.5 → **495.5 KB (+16.0)**; per exhibit, gzip chunk: Red Devil **2.3**, IJO **9.2**, Tafsir **4.2 KB**. Islands 7 → 10; scroll listeners unchanged (9–10); no off-screen work (islands hydrate only when the stage is visible).
+
+**Verification:** unit 1,146/1,146 · `check:types` 89/66 (unchanged) · build 72 pages · links 1,474/0 · touched e2e: `flagship-exhibits` 6/6, `project-cards` + `work` 37/37 (`--workers=1`) · `validate-data` OK.
+
+**DoD:** touched unit + e2e specs, payload per exhibit, docs, commit.

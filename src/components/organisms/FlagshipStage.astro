@@ -1,4 +1,7 @@
 ---
+import IjoExhibit from "../../islands/exhibits/IjoExhibit";
+import RedDevilExhibit from "../../islands/exhibits/RedDevilExhibit";
+import TafsirExhibit from "../../islands/exhibits/TafsirExhibit";
 /**
  * MOTION-26 (M26.3): Flagship sticky 34/66 stage with static exhibits.
  *
@@ -12,6 +15,14 @@
  */
 import type { FlagshipStageItem } from "../../lib/flagship-stage";
 import type { Project } from "../../types/projects";
+
+/**
+ * MOTION-27: each flagship can carry an operable instrument. The still below
+ * stays in the server HTML, so a visitor without JavaScript (or before the
+ * island is visible) reads an image and numbers; the island replaces it only
+ * after hydration. Mobile keeps the still on purpose: the stack is the whole
+ * section there, and the instruments are desktop-width charts.
+ */
 
 export interface Props {
   items: FlagshipStageItem[];
@@ -88,19 +99,23 @@ function buildSrcSet(variants?: Project["image_variants"]): string | undefined {
           <figure
             class={`flagship-exhibit${i === 0 ? " is-on" : ""}`}
             data-flagship-exhibit={i}
-            data-exhibit=""
           >
-            {item.image && (
-              <img
-                src={item.image}
-                srcset={srcSet}
-                sizes={srcSet ? "(min-width: 1101px) 58vw, 100vw" : undefined}
-                alt={item.imageAlt}
-                loading="eager"
-                decoding="async"
-              />
-            )}
-            <figcaption>{item.exhibitCaption}</figcaption>
+            <div class="flagship-still" data-exhibit-still>
+              {item.image && (
+                <img
+                  src={item.image}
+                  srcset={srcSet}
+                  sizes={srcSet ? "(min-width: 1101px) 58vw, 100vw" : undefined}
+                  alt={item.imageAlt}
+                  loading="eager"
+                  decoding="async"
+                />
+              )}
+              <figcaption>{item.exhibitCaption}</figcaption>
+            </div>
+            {item.exhibit === "tafsir" && <TafsirExhibit client:visible />}
+            {item.exhibit === "red-devil" && <RedDevilExhibit client:visible />}
+            {item.exhibit === "ijo" && <IjoExhibit client:visible />}
           </figure>
         );
       })}
@@ -385,6 +400,20 @@ function buildSrcSet(variants?: Project["image_variants"]): string | undefined {
 
   .flagship-exhibit.is-on {
     clip-path: inset(0);
+  }
+
+  /* The still is the no-JS and pre-hydration state (MOTION-27). Once an island
+     draws the instrument, the still is hidden so the caption is not read twice. */
+  .flagship-still {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    min-height: 0;
+  }
+
+  .flagship-exhibit[data-exhibit-live] .flagship-still {
+    display: none;
   }
 
   .flagship-exhibit img {

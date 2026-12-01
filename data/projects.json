@@ -54,6 +54,7 @@
       "featured": true,
       "flagship": 3,
       "discipline": "Forecasting · Django",
+      "exhibit": "ijo",
       "flagship_figure": {
         "value": "7/30/90",
         "caption": "day forecast horizons for IHSG & USD/IDR via Prophet"
@@ -62,10 +63,6 @@
       "period": "May 2026 – Jun 2026",
       "description": "Developed IJO PLIS, a forecasting platform for IHSG (Indonesia Composite Index) and USD/IDR exchange rate prediction using Facebook Prophet and historical financial data (~10 years). Built an end-to-end ML-powered web platform with: Forecast visualization and confidence intervals, Multi-timeframe prediction (7/30/90 days), Trend decomposition (weekly, yearly seasonality), SMA indicators and volatility analysis, Automated retraining pipeline and model versioning, and Dark-mode interactive dashboard. Designed the system architecture using Django, PostgreSQL, Tailwind CSS, Chart.js, Docker, and Railway deployment, with optional background task scheduling via Celery + Redis. Implemented automated data ingestion, model retraining, evaluation (MAE/RMSE), and API endpoints for prediction and decomposition insights.",
       "links": [
-        {
-          "label": "Project Demo Url",
-          "url": "https://ihsg-ijo-plis-django-production.up.railway.app/?utm_source=chatgpt.com"
-        },
         {
           "label": "GitHub Repository",
           "url": "https://github.com/Amerta1090/IHSG-Ijo-Plis-Django"
@@ -102,18 +99,15 @@
       "featured": true,
       "flagship": 2,
       "discipline": "Poisson model · FastAPI",
+      "exhibit": "red-devil",
       "flagship_figure": {
         "value": "10 min",
         "caption": "goal-timing prediction window, survival Poisson model"
       },
       "category": "ml",
       "period": "Mar 2026 – Mar 2026",
-      "description": "Red Devil Dynamics is a football analytics project that predicts the probability of Manchester United scoring within the next 10 minutes of a match. The model applies concepts from survival analysis to treat a goal as a time-to-event problem. Using match context variables such as current minute, cumulative shots, expected goals (xG), and home/away conditions, the system estimates scoring probability through a Poisson-based scoring intensity model and survival probability transformation. The project integrates machine learning modeling, API development with FastAPI, and a custom frontend interface. It demonstrates how statistical methods commonly used in reliability engineering and medical research—such as Survival Function S(t), Hazard Function h(t), and censoring—can be adapted for sports analytics. The system is deployed as a live web application and structured as a lightweight end-to-end AI product, from model development to cloud deployment.",
+      "description": "Red Devil Dynamics is a football analytics project that predicts the probability of Manchester United scoring within the next 10 minutes of a match. The model applies concepts from survival analysis to treat a goal as a time-to-event problem. Using match context variables such as current minute, cumulative shots, expected goals (xG), and home/away conditions, the system estimates scoring probability through a Poisson-based scoring intensity model and survival probability transformation. The project integrates machine learning modeling, API development with FastAPI, and a custom frontend interface. It demonstrates how statistical methods commonly used in reliability engineering and medical research—such as Survival Function S(t), Hazard Function h(t), and censoring—can be adapted for sports analytics. The fitted model and FastAPI service ship in the repository; the hosted demo is offline, and the home page re-runs the fitted model in the browser.",
       "links": [
-        {
-          "label": "Deployment Link",
-          "url": "https://red-devil-dynamics.abdulmajidr708.workers.dev/"
-        },
         {
           "label": "GitHub Repository",
           "url": "https://github.com/Amerta1090/Red-Devil-Dynamics-"
@@ -146,6 +140,7 @@
       "featured": true,
       "flagship": 1,
       "discipline": "Retrieval · RAG",
+      "exhibit": "tafsir",
       "flagship_figure": {
         "value": "0.972",
         "caption": "context relevance, answering in 5.93 s on an i3 with 4 GB"

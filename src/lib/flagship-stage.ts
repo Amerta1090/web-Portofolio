@@ -11,6 +11,8 @@ export interface FlagshipStageItem {
   href: string;
   linkLabel: "Case study" | "Project";
   sourceUrl?: string;
+  /** MOTION-27: the instrument that replaces the still once hydrated. */
+  exhibit?: Project["exhibit"];
   image?: string;
   imageVariants?: Project["image_variants"];
   imageAlt: string;
@@ -47,6 +49,7 @@ export function buildFlagshipStageItems(flagships: Project[]): FlagshipStageItem
       href: workHref(project),
       linkLabel: project.case_study ? "Case study" : "Project",
       sourceUrl,
+      exhibit: project.exhibit,
       image: project.image,
       imageVariants: project.image_variants,
       imageAlt: project.image_alt ?? name,

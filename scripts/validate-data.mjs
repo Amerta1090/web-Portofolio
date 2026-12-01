@@ -204,6 +204,44 @@ for (const [file, schema] of Object.entries(schemas)) {
       errors++;
     }
 
+    // MOTION-27: the home's three exhibits are operable instruments, so the
+    // mapping from project to instrument is data, not a slug list in a
+    // component. Each allowed instrument must be claimed exactly once and only
+    // by a flagship — otherwise the stage would render a still with no
+    // explanation, or two exhibits would draw the same instrument.
+    const EXHIBITS = ["tafsir", "red-devil", "ijo"];
+    const claims = new Map();
+    for (let i = 0; i < items.length; i++) {
+      const exhibit = items[i].exhibit;
+      if (exhibit === undefined) continue;
+      if (!EXHIBITS.includes(exhibit)) {
+        console.error(
+          `ERROR: projects.json[${i}] exhibit "${exhibit}" is not one of ${EXHIBITS.join(", ")}`,
+        );
+        errors++;
+        continue;
+      }
+      if (items[i].flagship === undefined) {
+        console.error(
+          `ERROR: projects.json[${i}] exhibit "${exhibit}" is on a non-flagship project`,
+        );
+        errors++;
+      }
+      if (claims.has(exhibit)) {
+        console.error(
+          `ERROR: projects.json exhibit "${exhibit}" is claimed by [${claims.get(exhibit)}] and [${i}]`,
+        );
+        errors++;
+      }
+      claims.set(exhibit, i);
+    }
+    for (const exhibit of EXHIBITS) {
+      if (!claims.has(exhibit)) {
+        console.error(`ERROR: projects.json claims no project for the "${exhibit}" exhibit`);
+        errors++;
+      }
+    }
+
     // MOTION-11: a project image is evidence, not decoration.
     //
     // The generic placeholder made an evidence slot look filled when nothing
@@ -244,6 +282,76 @@ for (const [file, schema] of Object.entries(schemas)) {
         }
       }
     }
+  }
+}
+
+/**
+ * MOTION-27 — the exhibits' data is generated, not typed.
+ *
+ * `scripts/build-exhibits.py` reads the owner's artefacts and writes
+ * `data/exhibits/*.json`; every file records the path and SHA-256 of each source
+ * it read. The gate cannot re-hash files that live outside the repository, so it
+ * checks the claim's shape (a non-empty `sources` list with hashes) and the
+ * invariants the drawing code depends on: six coefficients, two markets with a
+ * 90-row forecast, and four questions with three hits. A hand-edited file that
+ * drops the provenance block fails here rather than shipping quietly.
+ */
+const exhibitsDir = resolve(dataDir, "exhibits");
+const EXHIBIT_FILES = {
+  "red-devil.json": (data) => {
+    const model = data.model ?? {};
+    const coefficients = model.coefficients ?? {};
+    return Object.keys(coefficients).length === 6 && model.observations > 0;
+  },
+  "ijo.json": (data) => {
+    const markets = data.markets ?? {};
+    return (
+      ["ihsg", "usdidr"].every((market) => {
+        const entry = markets[market];
+        return (
+          Array.isArray(entry?.forecast) &&
+          entry.forecast.length === data.periods &&
+          Array.isArray(entry?.history) &&
+          entry.history.length > 30
+        );
+      }) && data.periods === 90
+    );
+  },
+  "tafsir.json": (data) =>
+    data.passages === 1896 &&
+    Array.isArray(data.questions) &&
+    data.questions.length === 4 &&
+    data.questions.every((question) => Array.isArray(question.hits) && question.hits.length === 3),
+};
+
+for (const [file, check] of Object.entries(EXHIBIT_FILES)) {
+  const path = resolve(exhibitsDir, file);
+  if (!existsSync(path)) {
+    console.error(`ERROR: data/exhibits/${file} not found — run scripts/build-exhibits.py`);
+    errors++;
+    continue;
+  }
+  let data;
+  try {
+    data = JSON.parse(readFileSync(path, "utf-8"));
+  } catch {
+    console.error(`ERROR: data/exhibits/${file} is not valid JSON`);
+    errors++;
+    continue;
+  }
+  const sources = Array.isArray(data.sources) ? data.sources : [];
+  const hashed = sources.filter(
+    (source) => typeof source?.path === "string" && /^[0-9a-f]{64}$/.test(source?.sha256 ?? ""),
+  );
+  if (hashed.length === 0 || hashed.length !== sources.length) {
+    console.error(
+      `ERROR: data/exhibits/${file} must record a path + sha256 for every source (generated, not hand-copied)`,
+    );
+    errors++;
+  }
+  if (!check(data)) {
+    console.error(`ERROR: data/exhibits/${file} does not hold the shape the exhibit draws`);
+    errors++;
   }
 }
 

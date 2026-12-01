@@ -1105,9 +1105,14 @@ The caption states the dense half and the generated answer are not run (the
 answer needs the owner's language-model key, which we did not use).
 
 Findings (VERIFIED, owner's repository):
-- `app.py` loads **384-dim** passage embeddings but encodes queries with
+- ~~`app.py` loads **384-dim** passage embeddings but encodes queries with
   **1024-dim** `e5-large`, so the dense half of the "hybrid" can never match —
-  retrieval is BM25 only in practice.
+  retrieval is BM25 only in practice.~~
+  **CORRECTED 2026-12-01 (MOTION-27):** the shipped
+  `data/dense_embeddings.npy` is `(1896, 1024)` and `app.py` encodes queries with
+  `intfloat/multilingual-e5-large` (1024-d). The two ends agree; the "384-d"
+  figure was stale. The dense half is still not run on the page — it needs the
+  encoder weights, and the generated answer needs an LM key.
 - The corpus is English: the Indonesian query "sabar" gets **0 BM25 matches**,
   and an Ayat al-Kursi query misses Al-Baqarah 255. ("Mengapa riba
   diharamkan?" works only because "riba" is a shared token.)
@@ -1848,3 +1853,73 @@ operable). The phone hero keeps round 9's full-bleed photograph rather than a
 30 svh band. MotionScore not re-run (next baseline is MOTION-28 M28.3).
 
 **Commit:** `motion: MOTION-26 hero + flagship stage — build the approved design I`.
+
+---
+
+## 2026-12-01 — MOTION-27: build the approved design II (operable exhibits)
+
+**What shipped.** Three operable instruments replace the three stills inside
+`[data-flagship-exhibit]` on `/`:
+
+1. **Red Devil Dynamics.** `scripts/build-exhibits.py` reads the fitted statsmodels
+   Poisson GLM (`app/models/poisson_model.pkl`, `nobs` 2,268) and the service's
+   constants (`SIMULATION_INTERVAL_STEP = 5`, `MAX_PREDICTION_MINUTE = 90`) and
+   writes `data/exhibits/red-devil.json`. `src/lib/exhibits/red-devil.ts` re-runs
+   the service's two-interval survival rule: `first = ceil((minute+1)/5)*5`,
+   `λ = Σ exp(β·[1, end, side, shots, xG, 0])`, `p = 1 − exp(−λ)`. Default state
+   (75', 12 shots, 1.45 xG, home) prints **13.8 %**; the caveat
+   "Ground is not significant in the fit (p = 0.32)" is computed from the stored
+   p-value, not typed.
+2. **IJO PLIS.** The two saved Prophet models (`media/models/*_prophet_model.joblib`)
+   are predicted with the service's `predict_from_model(periods=90)`; the last
+   260 closes travel with the 90 forecast rows. Market × horizon (7/30/90),
+   80 % band, trading days only. The raw forecasts emit **26 weekend dates for
+   IHSG and all 26 are negative** (e.g. −14,935.93) — the chart drops them and
+   the caption counts them from the same array it drew.
+3. **Tafsir.** `rank_bm25.BM25Okapi` over the `text` column of
+   `data/clean_dataset.csv` (1,896 passages, `text.lower().split()`), four
+   questions, top-3 hits, heading split + sentence-boundary excerpt. Ramadan →
+   Al-Baqarah 183–184 (22.01), Yusuf → Yusuf 89–92 (14.37), Al-Qadr →
+   Al-Qadr 1–5 (24.33), "Mengapa riba diharamkan?" → Al-Baqarah 275 (11.41).
+
+**Decisions.**
+- **Wrapper always renders, panel after mount.** `astro-island` is
+  `display: contents`, so a `client:visible` island that returns `null` on the
+  server has no box to observe. Each exhibit keeps a `[data-exhibit-panel]`
+  wrapper in the SSR HTML (pointer-events off until ready) and draws the panel
+  inside it after mount. The e2e gate waits on `astro-island[ssr]` removal, which
+  needs that element to exist pre-hydration.
+- **The still is the no-JS state.** `data-exhibit-live` on the figure hides the
+  image + caption only once the instrument is drawn; the islands sit in
+  `.flagship-stage`, which is `display: none` below 1100 px and without JS, so
+  the stack keeps the still and the mobile payload stays flat.
+- **Gaps are relative.** `outlierGaps` thresholds on `10 × median(|Δ|/prev)` of
+  the drawn series: USD/IDR scores 5 gaps, IHSG none, and the caption branches
+  accordingly. Doubling the series changes nothing (test).
+- **Dense half is named, not faked.** The caption reads the measured pair from
+  the data file (`indexDim`, `queryDim`), so it stays true if the artefacts move.
+
+**Fixed.**
+- Hosted demos: `red-devil-dynamics.abdulmajidr708.workers.dev` and
+  `ihsg-ijo-plis-django-production.up.railway.app` both return 404 →
+  case-study metric `Deployment: Live` → `Offline`, outcome prose rewritten, both
+  dead links removed from `projects.json` (link total 23 → 21; `signal-loom.test.ts`
+  expectation updated).
+- Stale finding: MOTION-20's "1024-d query vs 384-d index" is wrong. The shipped
+  `dense_embeddings.npy` is `(1896, 1024)` and `app.py` encodes with e5-large
+  (1024-d) — the ends agree. Line ~1108 above is struck through and corrected.
+
+**Measured (VERIFIED).** Unit **1,146/1,146**; `check:types` **89 / 66**
+(unchanged); biome 0 in touched files; build **72 pages**; links **1,474 / 73
+pages, 0 broken**; `/` payload **189.7 / 495.5 / 30.2 KB** (MOTION-26:
+189.8 / 479.5 / 30.0), islands **7 → 10**; per exhibit gzip chunk: Red Devil
+**2.3**, IJO **9.2**, Tafsir **4.2 KB** (reachable +16.0 total); scroll
+listeners unchanged. E2E touched only: `flagship-exhibits` **6/6**,
+`project-cards` + `work` **37/37** (`--workers=1`).
+
+**Not done / honest limits.** The instruments are desktop-only (the ≤1100 px
+stack keeps the still by design); there is no playback, no live data, and the
+Tafsir panel shows retrieval hits, not a generated answer. MotionScore not
+re-run (MOTION-28 M28.3).
+
+**Commit:** `motion: MOTION-27 operable exhibits — Poisson GLM, Prophet, BM25`.

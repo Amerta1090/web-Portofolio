@@ -380,9 +380,9 @@ describe("Task 3.3 — real portfolio detail", () => {
     expect(details.every((detail) => detail !== undefined)).toBe(true);
   });
 
-  it("carries 23 links across the 19 projects that declare any", () => {
+  it("carries 21 links across the 19 projects that declare any", () => {
     const linkCount = details.reduce((sum, detail) => sum + detail.links.length, 0);
-    expect(linkCount).toBe(23);
+    expect(linkCount).toBe(21);
     expect(details.filter((detail) => detail.links.length > 0)).toHaveLength(19);
     // The three projects with no links carry the empty array, not a placeholder.
     expect(details.filter((detail) => detail.links.length === 0)).toHaveLength(3);

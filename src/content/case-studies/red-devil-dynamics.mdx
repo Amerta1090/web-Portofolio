@@ -11,7 +11,7 @@ metrics:
   - { label: "Prediction Window", value: "10 min" }
   - { label: "Model Type", value: "Survival" }
   - { label: "Match Variables", value: "4+" }
-  - { label: "Deployment", value: "Live" }
+  - { label: "Deployment", value: "Offline" }
 ---
 
 ## Problem
@@ -34,4 +34,4 @@ The system ingests live match data, recomputes the hazard function as match cont
 
 ## Outcome
 
-Live web application providing real-time scoring probability estimates during Manchester United matches. Demonstrates how statistical methods from reliability engineering and medical research (survival functions, hazard functions, censoring) can be creatively adapted for sports analytics. Structured as a complete end-to-end AI product from model development through cloud deployment, not just a notebook experiment.
+A web application that provides real-time scoring probability estimates during Manchester United matches. The hosted demo is offline; the fitted Poisson model and FastAPI service are in the repository, and the home page re-runs the model in the browser. Demonstrates how statistical methods from reliability engineering and medical research (survival functions, hazard functions, censoring) can be creatively adapted for sports analytics. Structured as a complete end-to-end AI product from model development through cloud deployment, not just a notebook experiment.

@@ -217,3 +217,22 @@ Two harness defects fixed (reduced-motion hydration remount read as `animationNa
 | Listener / RAF | No new listener or RAF; career reveal is pure CSS |
 | Full e2e suite | not required by MOTION-03 DoD (targeted runs only) |
 
+
+### MOTION-27 — Operable exhibits: Poisson GLM, Prophet, BM25 (2026-12-01)
+
+| Gate | Result |
+| --- | --- |
+| `build-exhibits.py` | 3 files written with `sources` (path + sha256): red-devil 1,197 B · ijo 20,177 B · tafsir 6,585 B; real runs printed (2,268 intervals; 90 forecast rows × 2 markets; 4 questions × 3 hits) |
+| `validate-data` | OK — provenance block + drawn-shape checks for all three files |
+| Unit | **1,146 / 1,146** (99 files); new: `exhibits/*.test.ts` 26 tests + `format.test.ts` 5 + `exhibits.guard.test.ts` 7 |
+| `check:types` | 89 errors / 66 warnings — identical to baseline |
+| Biome, touched files | 0 diagnostics (11 files auto-formatted, 1 template-literal fix) |
+| Build | 72 pages |
+| `check:links` | 1,474 same-site links / 73 pages, 0 broken |
+| `measure:routes` `/` | initial **189.7** / reachable **495.5** / html **30.2 KB**; islands **10 (4e/6d)**; per exhibit gzip chunk Red Devil **2.3**, IJO **9.2**, Tafsir **4.2 KB** |
+| Scroll listeners | unchanged 9–10 (islands add none; no RAF) |
+| E2E touched (`--workers=1`) | `flagship-exhibits` 6/6 · `project-cards` + `work` 37/37 |
+| No-JS | 3 stills (img + caption) present, `[data-exhibit-panel]` empty, `#projects input, button` count 0 |
+| Reduced motion | `page.emulateMedia` + positive control; chart `path d` identical after 400 ms |
+| Negative proofs | caption changes when `weekendDropped` / `gaps` mutate; doubling the series leaves `outlierGaps` unchanged; `projects.json` exhibit claims must be exactly one each |
+| Full e2e suite | `gate:sprint` at close (or CI `.github/workflows/gate.yml`) |
