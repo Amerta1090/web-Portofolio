@@ -50,7 +50,7 @@ regression.
 
 ## MOTION-13 — Ambient decoration audit
 
-**Status:** `PLANNED` (2026-11-26 re-plan — runs after MOTION-28, on the final page; auditing ambient layers on a page about to be replaced would be redone)
+**Status:** `READY` (2026-12-01, after MOTION-28 — runs on the final page)
 **Priority:** P2
 **Objective:** Every always-on decorative effect must justify its cost or go.
 **Outcome:** A measured keep/remove decision for each ambient effect.
@@ -167,15 +167,15 @@ follow-up sprint is created.
 
 ## MOTION-28 — Build the approved design III: journey, lab, contact + panel
 
-**Status:** `READY` (2026-12-01, after MOTION-27)
+**Status:** `DONE` (2026-12-01) — `HomeRecord.astro`, 27-still `CreativeLabTeaser.astro` row, `Contact.astro` visit card + `ngrowo.webp`; `ContactForm.tsx`, `contact-schema.ts`, `lab-teaser.ts` deleted.
 **Priority:** P0
 **Objective:** Finish the home to the target and score it.
 **Outcome:** Journey as *side facts, wide paragraph* with a labelled time-axis bar chart (data triad, keyed); "How it connects" keeps the MOTION-21 map; lab as a draggable row of all 27 real stills with ← → controls; contact as the dark visit card on the dusk photograph with the lime "Email me".
 
 **Tasks**
-- [ ] M28.1 Journey, lab row, contact to target; delete what they replace.
-- [ ] M28.2 Taste inspector on `/` (target mock had 0 FAIL) and three blind juror sub-agents vs the mock's 8.5.
-- [ ] M28.3 Home length, payload, scroll listeners, MotionScore recorded as the new baseline that MOTION-13 onward measure against.
+- [x] M28.1 Journey, lab row, contact to target; delete what they replace.
+- [x] M28.2 Taste inspector on `/` (5 FAIL) and three blind juror sub-agents (mean 7.53; convergent defects fixed).
+- [x] M28.3 Home length, payload, scroll listeners recorded as the new baseline; MotionScore `command not found` recorded as blocker for MOTION-13.
 
 **DoD:** touched specs, measurements, docs, commit. Then MOTION-13 `READY`.
 

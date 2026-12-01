@@ -1,10 +1,10 @@
 ---
-import ContactForm from "../../islands/ContactForm";
+/**
+ * MOTION-28 (M28.1): Contact as the dark visit card on the dusk Ngrowo
+ * photograph with the lime "Email me" button. Replaces ContactForm.
+ */
+import { ROUTES } from "../../lib/routes";
 import type { Profile } from "../../types/profile";
-import IconGitHub from "../atoms/IconGitHub.astro";
-import IconLinkedIn from "../atoms/IconLinkedIn.astro";
-import IconMail from "../atoms/IconMail.astro";
-import IconPhone from "../atoms/IconPhone.astro";
 
 export interface Props {
   profile: Profile;
@@ -14,71 +14,192 @@ const { profile } = Astro.props;
 const { contact } = profile;
 ---
 
-<div class="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-  <div class="grid md:grid-cols-2 gap-8 md:gap-12">
-    <div>
-      <h3 class="text-lg font-semibold text-text-primary mb-4">Get in Touch</h3>
-      <p class="text-text-secondary mb-8 leading-relaxed">
-        Have a question, project idea, or just want to connect? Feel free to reach out.
-      </p>
-      <div class="space-y-3">
-        <a
-          href={`mailto:${contact.email}`}
-          class="flex items-center gap-3 p-3 bg-bg-secondary border border-border rounded-xl hover:border-brand/30 transition-all duration-200 group"
-        >
-          <div class="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center flex-shrink-0">
-            <IconMail size={20} class="text-brand" />
-          </div>
-          <div>
-            <p class="text-sm font-medium text-text-primary group-hover:text-brand transition-colors">Email</p>
-            <p class="text-sm text-text-secondary">{contact.email}</p>
-          </div>
-        </a>
-        <a
-          href={`tel:${contact.phone}`}
-          class="flex items-center gap-3 p-3 bg-bg-secondary border border-border rounded-xl hover:border-brand/30 transition-all duration-200 group"
-        >
-          <div class="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center flex-shrink-0">
-            <IconPhone size={20} class="text-brand" />
-          </div>
-          <div>
-            <p class="text-sm font-medium text-text-primary group-hover:text-brand transition-colors">Phone</p>
-            <p class="text-sm text-text-secondary">{contact.phone}</p>
-          </div>
-        </a>
-        <a
-          href={contact.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center gap-3 p-3 bg-bg-secondary border border-border rounded-xl hover:border-brand/30 transition-all duration-200 group"
-        >
-          <div class="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center flex-shrink-0">
-            <IconLinkedIn size={20} class="text-brand" />
-          </div>
-          <div>
-            <p class="text-sm font-medium text-text-primary group-hover:text-brand transition-colors">LinkedIn</p>
-            <p class="text-sm text-text-secondary">Abdul Majid Ridwan Tyastonoatmaja</p>
-          </div>
-        </a>
-        <a
-          href={contact.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center gap-3 p-3 bg-bg-secondary border border-border rounded-xl hover:border-brand/30 transition-all duration-200 group"
-        >
-          <div class="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center flex-shrink-0">
-            <IconGitHub size={20} class="text-brand" />
-          </div>
-          <div>
-            <p class="text-sm font-medium text-text-primary group-hover:text-brand transition-colors">GitHub</p>
-            <p class="text-sm text-text-secondary">Amerta1090</p>
-          </div>
-        </a>
+<section
+  id="contact"
+  class="contact-room"
+  data-chapter=""
+  aria-labelledby="c-title"
+>
+  <div data-chapter-head="" class="sr-only" aria-hidden="true"></div>
+
+  <img
+    class="contact-photo"
+    src="/images/ngrowo.webp"
+    alt="The Ngrowo river and its bridge in Tulungagung at dusk"
+    width="1080"
+    height="1080"
+    loading="lazy"
+    decoding="async"
+  />
+
+  <div class="contact-card" data-chapter-body="">
+    <h2 id="c-title">Write to me</h2>
+    <p class="contact-who">
+      {profile.name}
+      <br />
+      {profile.location} · UTC+7
+    </p>
+    <dl class="contact-dl">
+      <div>
+        <dt>Email</dt>
+        <dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd>
       </div>
-    </div>
-    <div>
-      <h3 class="text-lg font-semibold text-text-primary mb-4">Send a Message</h3>
-      <ContactForm client:load />
-    </div>
+      <div>
+        <dt>Phone</dt>
+        <dd><a href={`tel:${contact.phone}`} class="tabular-nums">{contact.phone}</a></dd>
+      </div>
+      <div>
+        <dt>Elsewhere</dt>
+        <dd>
+          <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          {" · "}
+          <a href={contact.github} target="_blank" rel="noopener noreferrer">
+            GitHub, Amerta1090<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          {" · "}
+          <a href={ROUTES.resume}>CV</a>
+        </dd>
+      </div>
+    </dl>
+    <a class="contact-btn" href={`mailto:${contact.email}`}>Email me</a>
   </div>
-</div>
+
+  <figcaption class="contact-caption">
+    The Ngrowo river, Tulungagung. Photo: Muhammad Hanif Ramdhani (CC BY-SA 4.0).
+  </figcaption>
+</section>
+
+<style>
+  .contact-room {
+    position: relative;
+    min-height: 100svh;
+    overflow: clip;
+    display: grid;
+    align-items: start;
+    justify-items: end;
+    padding: 4.5rem max(32px, env(safe-area-inset-left));
+  }
+
+  .contact-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 72%;
+    filter: brightness(0.62) saturate(0.85);
+  }
+
+  .contact-card {
+    position: relative;
+    z-index: 1;
+    width: min(30rem, 100%);
+    background: var(--color-surface-secondary);
+    color: var(--color-text-primary);
+    padding: 2.25rem 2.25rem 0;
+    display: grid;
+    gap: 1.375rem;
+  }
+
+  .contact-card h2 {
+    font-weight: 400;
+    font-size: clamp(2.5rem, 1.4rem + 3.5vw, 4.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+  }
+
+  .contact-who {
+    color: var(--color-text-primary);
+    line-height: 1.5;
+  }
+
+  .contact-dl {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .contact-dl dt {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .contact-dl dd {
+    overflow-wrap: anywhere;
+    margin-top: 0.125rem;
+  }
+
+  .contact-dl a {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .contact-dl a:hover {
+    color: var(--color-brand);
+  }
+
+  .contact-btn {
+    margin: 0.5rem -2.25rem 0;
+    padding: 1.375rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    text-decoration: none;
+    transition: background-color 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .contact-btn:hover {
+    background: var(--color-brand-muted);
+  }
+
+  .contact-btn:active {
+    transform: scale(0.98);
+  }
+
+  .contact-btn:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -3px;
+  }
+
+  .contact-caption {
+    position: absolute;
+    z-index: 1;
+    left: max(32px, env(safe-area-inset-left));
+    bottom: 1.75rem;
+    max-width: 72ch;
+    color: #e6e6e0;
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 760px) {
+    .contact-room {
+      padding: 0 0 5rem;
+      display: block;
+      min-height: 0;
+    }
+
+    .contact-photo {
+      position: static;
+      display: block;
+      width: 100%;
+      height: 56svh;
+    }
+
+    .contact-card {
+      margin: -4.5rem max(18px, env(safe-area-inset-left)) 0;
+      width: auto;
+    }
+
+    .contact-caption {
+      position: static;
+      padding: 1.125rem max(18px, env(safe-area-inset-left)) 0;
+      color: var(--color-text-secondary);
+    }
+  }
+</style>

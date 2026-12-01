@@ -1923,3 +1923,26 @@ Tafsir panel shows retrieval hits, not a generated answer. MotionScore not
 re-run (MOTION-28 M28.3).
 
 **Commit:** `motion: MOTION-27 operable exhibits — Poisson GLM, Prophet, BM25`.
+
+---
+
+## 2026-12-01 — MOTION-28: Journey, Lab, Contact + panel
+
+**Built (M28.1).**
+- `HomeRecord.astro`: Journey as side facts (`Based in`, `Now`, `Selected by`, `Certified`) + statement + SVG time-axis bar chart keyed with the data triad (`--color-data-ml` / `--color-data-web` / `--color-data-iot`, never lime) + 6-row `Roles and programmes` list linking to `/about#career`. `CareerSpine.astro`/`.tsx` remain on `/about`.
+- `CreativeLabTeaser.astro`: horizontal draggable row of all 27 real experiment stills (`LAB_GALLERY_EXPERIMENTS`) with `←` `→` scroll controls, 0 React islands, 0 inline handlers.
+- `Contact.astro`: dark visit card ("Write to me") over `public/images/ngrowo.webp` (1080×1080, 150,374 B WebP q78; rights row in `ASSETS.md` §17) with lime `Email me` CTA and CC BY-SA 4.0 attribution.
+- Deleted with last consumer (Rule 3): `src/islands/ContactForm.tsx`, `src/lib/contact-schema.ts`, `src/lib/lab-teaser.ts`, `src/lib/lab-teaser.test.ts`.
+
+**Panel & Taste (M28.2).**
+- Three blind juror sub-agents scored `m28-journey-1440`, `m28-lab-1440`, `m28-contact-1440`, `m28-contact-375`: **7.6 / 7.6 / 7.4 (mean 7.53)**. Convergent defects fixed: removed stray space before comma in `Certified`, matched `Indosat` to `prog` (violet) in `barKind`, added vertical year gridlines to the time axis, set `width: 100%` on mobile `.contact-photo` to close the right-edge gutter, and increased mobile bottom padding. Remaining `GlobalChrome` FAB overlap on 375px Contact routed to MOTION-13.
+- Taste inspector on `/`: **5 FAIL** (`mono` in MOTION-27 exhibit readouts, `hairline` on site-wide header/section/footer, `few-pictures`, `off-centre`, `blank-gap`).
+
+**Measured (M28.3, VERIFIED).**
+- Home length: **9,530 px (10.59 screens @1440×900)**, **9,431 px (11.61 screens @375×812)**.
+- Payload `/`: **151.2 KB initial / 410.5 KB reachable / 30.7 KB HTML**, **8 islands (3e/5d)** (was 189.7 / 495.5 / 30.2 KB, 10 islands).
+- Runtime `/`: scroll listeners **6 afterLoad / 7 afterScroll**, `rectReads` **0 / 0**.
+- Build **72 pages**, `check:links` **1,512 / 0 broken**, `astro check` **89 errors / 65 hints**, `biome check` 0 in touched files, unit (touched) **47/47**, e2e `motion-chapters` **7/7** (+1 skipped `prefers-reduced-data`). MotionScore: `motionscore: command not found` (blocker recorded for MOTION-13).
+- Frames: `docs/motion/frames/m28-{journey,lab,contact}-1440.jpg`, `docs/motion/frames/m28-contact-375.jpg`.
+
+**Commit:** `motion: MOTION-28 journey, lab row, contact + panel`.

@@ -244,7 +244,7 @@ test.describe("no-JS readers", () => {
     // career records and the link to the full record are server markup, so a
     // reader without JavaScript still gets the six contributions.
     const journey = page.locator("#journey [data-chapter-body]");
-    expect(await journey.textContent()).toContain("The full career record");
+    expect(await journey.textContent()).toContain("The full record");
     await expect(page.locator("#journey li[data-career-kind]")).toHaveCount(6);
     await context.close();
   });

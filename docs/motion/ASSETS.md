@@ -720,3 +720,13 @@ SVG `<image href>`, which the markup scan cannot see.
 - No new dependency, no new JS, no new section, no colour or type change, no
   change to the six-chapter home. The sprint is docs + deletions only.
 
+## 17. MOTION-28 — Contact photograph (`public/images/ngrowo.webp`)
+
+| Item | Detail |
+| --- | --- |
+| Local path | `public/images/ngrowo.webp` (1080×1080, 150,374 B WebP q78 from `.motion-mock/img/ngrowo.jpg`) |
+| Title & Creator | "Daerah Aliran Sungai Ngrowo" by Muhammad Hanif Ramdhani |
+| Source URL | `https://commons.wikimedia.org/wiki/File:Daerah_Aliran_Sungai_Ngrowo.jpg` |
+| License | CC BY-SA 4.0 (`https://creativecommons.org/licenses/by-sa/4.0`), credit required |
+| Attribution in markup | `The Ngrowo river, Tulungagung. Photo: Muhammad Hanif Ramdhani (CC BY-SA 4.0).` |
+

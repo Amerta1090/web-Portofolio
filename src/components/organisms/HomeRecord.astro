@@ -1,0 +1,320 @@
+---
+/**
+ * MOTION-28 (M28.1): Journey as "side facts, wide paragraph" with a labelled
+ * time-axis bar chart (data triad, keyed — never lime) and the 6-row record list.
+ * The full 26-record spine stays on `/about#career`.
+ */
+import type { CareerEvent } from "../../lib/creative/career-spine";
+import type { SiteFacts } from "../../lib/facts";
+import { ABOUT_ANCHORS, ROUTES } from "../../lib/routes";
+import type { Profile } from "../../types/profile";
+
+export interface Props {
+  events: CareerEvent[];
+  profile: Profile;
+  facts: SiteFacts;
+}
+
+const { events, profile, facts } = Astro.props;
+
+const startYear = events.reduce((min, e) => Math.min(min, e.date.year), 2023);
+const currentRole = events.find((e) => e.end === null) ?? events[0];
+const topIssuers = facts.certifications.byIssuer
+  .slice(0, 2)
+  .map((g) => `${g.count} from ${g.issuer}`)
+  .join(", ");
+
+const AW = 900;
+const rowH = 46;
+const t0 = startYear + 9 / 12;
+const t1 = 2027;
+
+function toDecimalYear(d: { year: number; month: number | null }, isEnd: boolean): number {
+  if (d.month === null) return isEnd ? d.year + 11 / 12 : d.year;
+  return d.year + (d.month - 1) / 12;
+}
+
+function shortLabel(e: CareerEvent): string {
+  const org = e.org ?? "";
+  if (org.includes("Ferswit")) return "Ferswit Indonesia";
+  if (org.includes("AMIKOM")) return "AI Engineer, AMIKOM";
+  if (org.includes("Forum Asisten")) return "Lab assistant";
+  if (org.includes("Bangkit")) return "Bangkit cohort";
+  if (org.includes("Samsung")) return "Samsung IC";
+  if (org.includes("IDCamp")) return "IDCamp";
+  return org;
+}
+
+function barKind(e: CareerEvent): "now" | "role" | "prog" {
+  if (e.end === null) return "now";
+  if (/idcamp|indosat|bangkit|samsung/i.test(e.org ?? "")) return "prog";
+  return "role";
+}
+
+const bars = events.map((e, i) => {
+  const a = toDecimalYear(e.date, false);
+  const b = e.end ? toDecimalYear(e.end, true) : 2026 + 11 / 12;
+  const x0 = Math.max(0, ((a - t0) / (t1 - t0)) * AW);
+  const x1 = Math.min(AW, ((b - t0) / (t1 - t0)) * AW);
+  const width = Math.max(x1 - x0, 8);
+  const right = x0 > AW * 0.45;
+  return {
+    id: e.id,
+    kind: barKind(e),
+    x0,
+    width,
+    y: i * rowH + 6,
+    labelX: right ? x0 - 14 : x0 + width + 14,
+    labelY: i * rowH + 23,
+    anchor: right ? "end" : "start",
+    label: shortLabel(e),
+  };
+});
+
+const svgHeight = bars.length * rowH + 40;
+const yearTicks = [2024, 2025, 2026].map((y) => ({
+  year: y,
+  x: ((y - t0) / (t1 - t0)) * AW,
+}));
+---
+
+<div class="record-wrap">
+  <dl class="record-facts">
+    <div>
+      <dt>Based in</dt>
+      <dd>{profile.location.replace(", Indonesia", "")} · UTC+7</dd>
+    </div>
+    {currentRole && (
+      <div>
+        <dt>Now</dt>
+        <dd>{currentRole.title}, {currentRole.org}</dd>
+      </div>
+    )}
+    <div>
+      <dt>Selected by</dt>
+      <dd>
+        Bangkit Academy, led by Google, Tokopedia, Gojek and Traveloka · Samsung Innovation Campus ·
+        IDCamp
+      </dd>
+    </div>
+    <div>
+      <dt>Certified</dt>
+      <dd>
+        <a href={`${ROUTES.about}#${ABOUT_ANCHORS.certifications}`}>
+          {facts.certifications.count} certifications from {facts.certifications.byIssuer.length} issuers
+        </a>{topIssuers ? `, including ${topIssuers}` : ""}
+      </dd>
+    </div>
+  </dl>
+
+  <p class="record-statement">
+    From <b>IDCamp</b> in {startYear}, through <b>Samsung Innovation Campus</b>, <b>Bangkit</b> and{" "}
+    <b>AMIKOM</b>, to full-stack AI work at <b>Ferswit Indonesia</b> since May&nbsp;2026.
+  </p>
+
+  <figure class="record-axis">
+    <p class="record-key">
+      The bars:{" "}
+      <span style="--c: var(--color-data-ml)">the current role</span>
+      <span style="--c: var(--color-data-web)">earlier roles</span>
+      <span style="--c: var(--color-data-iot)">programmes</span>
+    </p>
+    <svg
+      viewBox={`0 0 ${AW} ${svgHeight}`}
+      role="img"
+      aria-label={`${bars.length} roles and programmes on a time axis from late ${startYear} to now`}
+    >
+      {yearTicks.map((t) => (
+        <>
+          <line
+            x1={t.x.toFixed(0)}
+            x2={t.x.toFixed(0)}
+            y1="0"
+            y2={bars.length * rowH + 10}
+            stroke="var(--color-border)"
+            stroke-width="1"
+          />
+          <text class="axis-y" x={t.x.toFixed(0)} y={bars.length * rowH + 32} text-anchor="middle">
+            {t.year}
+          </text>
+        </>
+      ))}
+      {bars.map((b) => (
+        <>
+          <rect
+            class={`axis-bar axis-${b.kind}`}
+            x={b.x0.toFixed(0)}
+            y={b.y}
+            width={b.width.toFixed(0)}
+            height="22"
+            rx="11"
+          />
+          <text x={b.labelX.toFixed(0)} y={b.labelY} text-anchor={b.anchor}>
+            {b.label}
+          </text>
+        </>
+      ))}
+    </svg>
+  </figure>
+
+  <div class="record-lists">
+    <h3>Roles and programmes</h3>
+    <ul>
+      {events.map((e) => (
+        <li data-career-kind={e.kind}>
+          <span>{e.title}, {e.org}</span>
+          <time class="tabular-nums" datetime={String(e.date.year)}>{e.date.year}</time>
+        </li>
+      ))}
+    </ul>
+    <a href={`${ROUTES.about}#${ABOUT_ANCHORS.career}`}>The full record →</a>
+  </div>
+</div>
+
+<style>
+  .record-wrap {
+    display: grid;
+    grid-template-columns: 30vw minmax(0, 1fr);
+    gap: 4.5rem 3rem;
+  }
+
+  .record-facts {
+    display: grid;
+    gap: 1.375rem;
+    align-content: start;
+  }
+
+  .record-facts dt {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .record-facts dd {
+    color: var(--color-text-primary);
+    margin-top: 0.25rem;
+  }
+
+  .record-facts a {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .record-facts a:hover {
+    color: var(--color-brand);
+  }
+
+  .record-statement {
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+    line-height: 1.35;
+    max-width: 40ch;
+    color: var(--color-text-primary);
+  }
+
+  .record-statement b {
+    font-weight: 600;
+  }
+
+  .record-axis {
+    grid-column: 1 / -1;
+  }
+
+  .record-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.375rem;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+  }
+
+  .record-key span::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 8px;
+    background: var(--c);
+  }
+
+  .record-axis svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .axis-now {
+    fill: var(--color-data-ml);
+  }
+
+  .axis-role {
+    fill: var(--color-data-web);
+    opacity: 0.82;
+  }
+
+  .axis-prog {
+    fill: var(--color-data-iot);
+    opacity: 0.82;
+  }
+
+  .record-axis text {
+    fill: var(--color-text-primary);
+    font: 400 19px var(--font-sans);
+  }
+
+  .record-axis text.axis-y {
+    fill: var(--color-text-secondary);
+    font-size: 18px;
+  }
+
+  .record-lists {
+    grid-column: 1 / -1;
+    max-width: 48rem;
+  }
+
+  .record-lists h3 {
+    font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem);
+    font-weight: 400;
+    margin-bottom: 1rem;
+    color: var(--color-text-primary);
+  }
+
+  .record-lists li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 0.375rem 0;
+    color: var(--color-text-primary);
+  }
+
+  .record-lists li time {
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+  }
+
+  .record-lists a {
+    display: inline-block;
+    margin-top: 1.125rem;
+    color: var(--color-brand);
+    text-decoration: none;
+  }
+
+  .record-lists a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1100px) {
+    .record-wrap {
+      grid-template-columns: 1fr;
+      gap: 2.75rem;
+    }
+
+    .record-axis {
+      display: none;
+    }
+
+    .record-statement {
+      font-size: 1.25rem;
+    }
+  }
+</style>

@@ -28,6 +28,7 @@ const index = read("src/pages/index.astro");
 const layout = read("src/layouts/BaseLayout.astro");
 const hero = read("src/components/organisms/Hero.astro");
 const flagship = read("src/components/organisms/FlagshipStage.astro");
+const contact = read("src/components/organisms/Contact.astro");
 const career = read("src/components/organisms/CareerSpine.astro");
 const creativeLab = read("src/components/organisms/CreativeLabTeaser.astro");
 
@@ -216,9 +217,11 @@ describe("chapter authoring hooks", () => {
 
   it("opts exactly five homepage sections into the chapter model", () => {
     const chapterProps = index.match(/\bchapter\b/g) ?? [];
-    expect(chapterProps).toHaveLength(4);
+    expect(chapterProps).toHaveLength(3);
     expect(index).toContain("<FlagshipStage");
+    expect(index).toContain("<Contact");
     expect(flagship).toMatch(/data-chapter=""/);
+    expect(contact).toMatch(/data-chapter=""/);
     expect(index).not.toContain("data-reveal");
     // `overflow: clip` keeps sticky rails and view() timelines alive, so the
     // per-section escape hatch MOTION-03 added has no reason to exist (Rule 6).
@@ -289,14 +292,9 @@ describe("creative lab contact sheet (MOTION-07)", () => {
     expect(sheet).not.toMatch(/data-lab-group/);
   });
 
-  it("publishes the hooks and the order tokens from the server template", () => {
-    // Astro copies inline `on*` handlers into the output and the section must
-    // stay at zero JS, so the hooks are `data-` attributes plus a custom
-    // property — counted here because a rename would silently drop both rules
-    // back to the body beat.
+  it("publishes the hooks from the server template with no inline handlers", () => {
     expect(creativeLab).toMatch(/data-lab-sheet/);
-    expect(creativeLab).toMatch(/data-lab-card-reveal/);
-    expect(creativeLab).toMatch(/"--lab-card-order":\s*String\(cardIndex\)/);
+    expect(creativeLab).toMatch(/data-lab-row/);
     expect(creativeLab).not.toMatch(/\son[a-z]+=/);
   });
 

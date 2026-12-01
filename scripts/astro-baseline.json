@@ -1,7 +1,7 @@
 {
-  "generated": "2026-11-28",
+  "generated": "2026-12-01",
   "total": 89,
-  "warnings": 66,
+  "warnings": 65,
   "note": "Regenerate with `bun run check:types:update` after a change that legitimately adds or removes diagnostics.",
   "byFileKindCode": {
     "src/components/atoms/Button.tsx|error|2322": 1,
@@ -64,7 +64,6 @@
     "src/islands/TopReposLeaderboard.test.tsx|error|2304": 1,
     "src/islands/TopReposLeaderboard.test.tsx|error|2322": 1,
     "src/lib/assistant/engine.ts|warning|6133": 1,
-    "src/lib/contact-schema.ts|warning|6385": 1,
     "src/lib/gsap.ts|warning|6133": 1,
     "src/lib/observatory/insights.ts|warning|6133": 1,
     "src/lib/observatory/insights.ts|warning|6196": 1,

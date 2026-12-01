@@ -651,11 +651,9 @@ test.describe("Sprint 5 — evidence surfaces without JavaScript", () => {
 
     // Featured evidence: the three flagship stacked cards are readable without JS.
     await expect(page.locator("#projects [data-flagship-card]")).toHaveCount(3);
-    // Journey highlights: the six experience records, each with real <time>
-    // dates — 11 elements for 6 starts plus 5 ends (ferswit is ongoing).
+    // Journey highlights: the six experience records, each with a <time> year.
     await expect(page.locator("#journey li[data-career-kind]")).toHaveCount(6);
-    await expect(page.locator("#journey time[datetime]")).toHaveCount(11);
-    await expect(page.locator("#journey li[data-career-year]")).toHaveCount(3);
+    await expect(page.locator("#journey time[datetime]")).toHaveCount(6);
 
     // Reading order is document order: projects → journey.
     const tops = await page.evaluate(() =>

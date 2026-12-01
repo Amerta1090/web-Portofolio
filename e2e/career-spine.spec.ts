@@ -992,65 +992,30 @@ test.describe("career spine — reduced motion", () => {
  * hand-picked list, and the exclusion rule (`CAREER_HIGHLIGHT_EXCLUDED_TYPE`)
  * is asserted here because it is the only place the filter is visible.
  */
-test.describe("journey highlights — home (MOTION-19)", () => {
-  test("renders six experience records in three year groups", async ({ page }) => {
+test.describe("journey highlights — home (MOTION-28)", () => {
+  test("renders side facts, statement, keyed time-axis chart, and six roles", async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto("/");
 
     const section = page.locator("#journey");
+    await expect(section.locator(".record-facts dt")).toHaveCount(4);
+    await expect(section.locator(".record-statement")).toBeVisible();
+    await expect(section.locator(".record-axis svg rect")).toHaveCount(HIGHLIGHT_COUNT);
     await expect(section.locator("li[data-career-kind]")).toHaveCount(HIGHLIGHT_COUNT);
-
-    // The exclusion rule, read from the page: the contract gig is an experience
-    // record that the highlight drops, so a regression here shows up as a
-    // seventh record above rather than as a silently different list.
-    const kinds = await section
-      .locator("li[data-career-kind]")
-      .evaluateAll((nodes) => [
-        ...new Set(nodes.map((node) => node.getAttribute("data-career-kind"))),
-      ]);
-    expect(kinds).toEqual(["experience"]);
-
-    const years = await section
-      .locator("li[data-career-year]")
-      .evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute("data-career-year"))));
-    expect(years).toEqual(HIGHLIGHT_YEARS);
-  });
-
-  test("keeps every record on its own beat inside a chapter that opts out", async ({ page }) => {
-    await page.setViewportSize(DESKTOP);
-    await page.goto("/");
-
-    // MOTION-19 put the highlights inside a chapter (`Section chapter`), so the
-    // body beat must be switched off structurally — the same rule the full
-    // spine relies on — or six records would fade in as one rectangle.
-    const body = await motionOf(page, "#journey [data-chapter-body]");
-    expect(body.animationName).toBe("none");
-    expect(body.opacity).toBe("1");
-
-    const first = await motionOf(page, "#journey li[data-career-kind]");
-    expect(first.animationName).toBe("reveal-fade-up");
-    expect(first.animationTimeline).toBe("view()");
-    expect(first.animationRange).toBe("entry 10% entry 60%");
   });
 
   test("links the rest of the record to its canonical anchors", async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto("/");
 
-    const links = page.locator("#journey [data-journey-more] a");
-    await expect(links).toHaveCount(2);
-    expect(
-      await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))),
-    ).toEqual(["/about#certifications", "/about#career"]);
-    // The copy no longer prints `facts.timeline.count`: that figure (22) counts
-    // the 15 capped certifications, so on a six-record highlight it contradicted
-    // the 26 records one click away.
-    await expect(links.nth(1)).toHaveText("The full career record →");
+    const certLink = page.locator('#journey a[href="/about#certifications"]');
+    const careerLink = page.locator('#journey a[href="/about#career"]');
+    await expect(certLink).toHaveCount(1);
+    await expect(careerLink).toHaveCount(1);
+    await expect(careerLink).toHaveText("The full record →");
   });
 
   test("keeps all six records visible when motion is reduced", async ({ page }) => {
-    // `page.emulateMedia`, never `test.use({ reducedMotion })` — see the full
-    // spine's reduced-motion test for the read-back that proves it applied.
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize(DESKTOP);
     await page.goto("/");
@@ -1058,13 +1023,11 @@ test.describe("journey highlights — home (MOTION-19)", () => {
       true,
     );
 
-    for (const selector of ["#journey [data-chapter-body]", "#journey li[data-career-kind]"]) {
-      expect(await motionOf(page, selector), `${selector} still animates`).toMatchObject({
-        animationName: "none",
-        opacity: "1",
-        transform: "none",
-      });
-    }
+    expect(await motionOf(page, "#journey [data-chapter-body]")).toMatchObject({
+      animationName: "none",
+      opacity: "1",
+      transform: "none",
+    });
     await expect(page.locator("#journey li[data-career-kind]")).toHaveCount(HIGHLIGHT_COUNT);
   });
 });

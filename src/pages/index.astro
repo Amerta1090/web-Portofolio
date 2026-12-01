@@ -1,16 +1,16 @@
 ---
 /**
- * The home (MOTION-19 / MOTION-26): six chapters from the owner-approved
- * storyboard (`docs/motion/STORYBOARD.md`) and rev. 2 "The dark room" (D-13) —
- * full-bleed portrait hero, sticky 34/66 flagship stage, how I work, journey,
- * lab teaser, and contact.
+ * The home (MOTION-19 / MOTION-26 / MOTION-27 / MOTION-28): six chapters from
+ * the owner-approved storyboard (`docs/motion/STORYBOARD.md`) and rev. 2 "The
+ * dark room" (D-13) — full-bleed portrait hero, sticky 34/66 flagship stage,
+ * how I work, journey record, 27-still lab row, and contact visit card.
  */
 import Section from "../components/molecules/Section.astro";
-import CareerSpine from "../components/organisms/CareerSpine.astro";
 import Contact from "../components/organisms/Contact.astro";
 import CreativeLabTeaser from "../components/organisms/CreativeLabTeaser.astro";
 import FlagshipStage from "../components/organisms/FlagshipStage.astro";
 import Hero from "../components/organisms/Hero.astro";
+import HomeRecord from "../components/organisms/HomeRecord.astro";
 import SignalLoom from "../components/organisms/SignalLoom.astro";
 import PageTailOverlays from "../islands/PageTailOverlays";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -19,8 +19,7 @@ import { buildSignalLoomGraph } from "../lib/creative/signal-loom";
 import { getFlagshipProjects, getProfile, getProjects, getSkills } from "../lib/data";
 import { buildSiteFacts } from "../lib/facts";
 import { buildFlagshipStageItems } from "../lib/flagship-stage";
-import { buildLabTeaser } from "../lib/lab-teaser";
-import { ABOUT_ANCHORS, ROUTES } from "../lib/routes";
+import { LAB_GALLERY_EXPERIMENTS } from "../lib/lab-gallery";
 
 const profile = getProfile();
 const skills = getSkills();
@@ -28,8 +27,8 @@ const signalLoom = buildSignalLoomGraph(getProjects(), skills);
 const flagships = getFlagshipProjects();
 const flagshipItems = buildFlagshipStageItems(flagships);
 const journey = buildCareerHighlights();
-const labPicks = buildLabTeaser();
 const facts = buildSiteFacts();
+const startYear = journey.reduce((min, e) => Math.min(min, e.date.year), 2023);
 
 /**
  * Section ids in document order, owned here because the page owns the markup,
@@ -47,25 +46,15 @@ const sectionIds = ["hero", "projects", "systems-in-motion", "journey", "creativ
     <SignalLoom graph={signalLoom} />
   </Section>
 
-  <Section chapter id="journey" title="Journey" subtitle="Roles and programmes, newest first" ariaLabel="Journey">
-    <CareerSpine events={journey} />
-    <p data-journey-more class="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-text-secondary">
-      <a class="text-brand hover:underline" href={`${ROUTES.about}#${ABOUT_ANCHORS.certifications}`}>
-        {facts.certifications.count} certifications from {facts.certifications.byIssuer.length} issuers →
-      </a>
-      <a class="text-brand hover:underline" href={`${ROUTES.about}#${ABOUT_ANCHORS.career}`}>
-        The full career record →
-      </a>
-    </p>
+  <Section chapter id="journey" title={`Since ${startYear}`} ariaLabel="Journey">
+    <HomeRecord events={journey} profile={profile} facts={facts} />
   </Section>
 
-  <Section chapter id="creative-lab" title="Creative Lab" subtitle="Interactive visualizations and simulations, written from scratch" variant="alt" ariaLabel="Creative Lab experiments">
-    <CreativeLabTeaser count={facts.lab.count} picks={labPicks} />
+  <Section chapter id="creative-lab" title="The lab" variant="alt" ariaLabel="Creative Lab experiments">
+    <CreativeLabTeaser count={facts.lab.count} experiments={LAB_GALLERY_EXPERIMENTS} />
   </Section>
 
-  <Section chapter id="contact" title="Contact" subtitle="Have a question or want to work together?" ariaLabel="Contact">
-    <Contact profile={profile} />
-  </Section>
+  <Contact profile={profile} />
 
   <PageTailOverlays client:load sectionIds={sectionIds} />
 </BaseLayout>
