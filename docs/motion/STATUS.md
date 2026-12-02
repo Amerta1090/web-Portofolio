@@ -18,10 +18,10 @@
 | Payload `/lab` | **176.7 KB initial / 264.1 KB reachable (−238.7 KB) / 19.5 KB HTML** · 4 islands (`4e/0d`) |
 | Runtime `/` | `idleFpsAtTop` **0** (was 10) · `rafCalls` **4 / 5** (was 8 / 63) · scroll listeners **7 / 8** |
 | Runtime `/data` | `idleFpsAtTop` **2.5** (was 144.5) · `rafCalls` **5 / 98** (was 13 / 434) · scroll listeners **5 / 6** |
-| E2E (touched, `--workers=1`) | `assistant` **7/7** · `mobile-nav` **10/10** · `motion-chapters` **7/7** (+1 skipped `prefers-reduced-data`) · 375px Contact/FAB overlap **false** |
+| MotionScore `/` | **S-tier (87/100)** — Desktop S (Anim S, Scroll A, Thrash S, GPU A 127 MB) · Mobile S · **0 D/F findings** |
+| E2E (touched, `--workers=1`) | `assistant` **7/7** · `mobile-nav` **10/10** · `motion-chapters` **7/7** (+1 skip) · `signal-loom-*` **11/11** · 375px Contact/FAB overlap **false** |
 
 ## Open blockers / risks
-- **MotionScore CLI not in PATH (`motionscore: command not found`):** `bun run score:motion` could not run here; re-run when `motionscore` binary is available (MOTION-09).
 - **`prefers-reduced-data` cannot be emulated in Chromium:** 1 e2e skip; CSS rule enforced by source guard (`MOTION-09`).
 - **Two-tier verification:** per-pass `gate:fast` (`vitest --changed` + `check:types`); `gate:sprint` once at sprint close / CI.
 

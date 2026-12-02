@@ -256,4 +256,4 @@ Two harness defects fixed (reduced-motion hydration remount read as `animationNa
 | `measure:runtime` `/data` | `idleFpsAtTop` **2.5** (was 144.5) · `rafCalls` **5 / 98** (was 13 / 434) · scroll listeners **5 / 6** |
 | 375px Contact/FAB check | `overlap: false` at 375×812 (`/#contact`) |
 | E2E touched (`--workers=1`) | `assistant` **7/7** · `mobile-nav` **10/10** · `motion-chapters` **7/7** (+1 skipped `prefers-reduced-data`) |
-| MotionScore | `motionscore: command not found` — carried to MOTION-09 |
+| MotionScore | **S-tier (87/100)** via `motionscore@0.2.2` — Desktop S (Anim S, Scroll A 8 listeners, Thrash S max rAF 1, GPU A 127 MB @2x), Mobile S (Anim S, Scroll A 5 listeners, Thrash S, GPU B 275 MB @3x), **0 D/F findings** |

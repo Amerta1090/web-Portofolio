@@ -241,7 +241,7 @@ test.describe("MOTION-05 — the narrative matches the drawn map", () => {
 test.describe("MOTION-05 — layout budgets", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("both columns start on the same line and the first project row is in the first viewport (M5.0)", async ({
+  test("capability column is vertically centred against project evidence and the first project row is in the first viewport (M5.0)", async ({
     page,
   }) => {
     await page.goto(HOME);
@@ -250,26 +250,31 @@ test.describe("MOTION-05 — layout budgets", () => {
     await alignSectionTop(page);
 
     const layout = await page.evaluate(() => {
-      const top = (selector: string) =>
-        document.querySelector(selector)?.getBoundingClientRect().top ?? null;
+      const cap = document
+        .querySelector('[aria-label="Capability nodes"]')
+        ?.getBoundingClientRect();
+      const proj = document
+        .querySelector('[aria-label="Project evidence nodes"]')
+        ?.getBoundingClientRect();
       const firstCard = document.querySelector(
         '[aria-label="Project evidence nodes"] [data-signal-node]',
       );
       const rect = firstCard?.getBoundingClientRect();
       return {
-        capability: top('[aria-label="Capability nodes"]'),
-        project: top('[aria-label="Project evidence nodes"]'),
+        capMid: cap ? cap.top + cap.height / 2 : null,
+        projMid: proj ? proj.top + proj.height / 2 : null,
         cardBottom: rect ? rect.bottom : null,
         viewport: window.innerHeight,
       };
     });
 
-    expect(layout.capability).not.toBeNull();
-    expect(layout.project).not.toBeNull();
-    // The measured defects were 3,734 px vs 2,498 px — a 1,236 px empty panel.
-    // Zero offset is the honest assertion, not "less than".
-    expect(Math.abs((layout.capability as number) - (layout.project as number))).toBeLessThan(1);
-    // The reader sees the capability cards and real project evidence together.
+    expect(layout.capMid).not.toBeNull();
+    expect(layout.projMid).not.toBeNull();
+    // The 8-row Capability column is vertically centred (`md:items-center`)
+    // against the 22-row Project evidence column so connector lines fan out
+    // symmetrically instead of plunging steeply from the top corner.
+    expect(Math.abs((layout.capMid as number) - (layout.projMid as number))).toBeLessThan(2);
+    // The first project row is already visible in the opening viewport.
     expect(layout.cardBottom).not.toBeNull();
     expect(layout.cardBottom as number).toBeLessThan(layout.viewport);
   });

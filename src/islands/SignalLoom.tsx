@@ -562,7 +562,7 @@ export default function SignalLoom({ graph }: SignalLoomProps) {
         </g>
       </svg>
 
-      <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-[1fr_2.75rem_1fr] md:gap-3 md:items-start">
+      <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-[1fr_4rem_1fr] lg:grid-cols-[1fr_6rem_1fr] md:gap-3 md:items-center">
         <section aria-label="Capability nodes" className="relative z-10">
           <h3 className="section-label text-text-secondary">Capability groups</h3>
           <ul
