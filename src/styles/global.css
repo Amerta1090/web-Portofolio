@@ -248,38 +248,6 @@ pre {
   top: 0;
 }
 
-/* Custom cursor — the DOM node is created by `CustomCursor.tsx`; every colour
-   and the hover size live here so the cursor follows the active theme. */
-.custom-cursor {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--color-brand-warm);
-  transition: width var(--dur-base) var(--ease-out), height var(--dur-base) var(--ease-out),
-    background var(--dur-base) var(--ease-out);
-}
-
-.custom-cursor-ring {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1.5px solid var(--color-brand);
-  transition: width var(--dur-slow) var(--ease-out), height var(--dur-slow) var(--ease-out),
-    border-color var(--dur-base) var(--ease-out);
-}
-
-.custom-cursor[data-hover="true"] {
-  width: 20px;
-  height: 20px;
-  background: var(--color-brand);
-}
-
-.custom-cursor-ring[data-hover="true"] {
-  width: 48px;
-  height: 48px;
-  border-color: var(--color-brand-warm);
-}
-
 /* Scrollbar — tipis 8px, token-driven, konsisten dark/light */
 ::-webkit-scrollbar {
   width: 8px;
@@ -353,15 +321,29 @@ pre {
   }
 }
 
-/* Reduced Motion */
+/* Reduced Motion — explicit disable (D-04, MOTION-13).
+ * Replaces the global `animation-duration: 0.01ms` kill: scroll-driven
+ * timelines and infinite utility animations must be turned off with
+ * `animation: none`, not shortened to 0.01ms. Component-specific rules live
+ * alongside their keyframes (scroll-animations.css, Hero.astro,
+ * FlagshipStage.astro, CareerSpine.astro, CreativeLabTeaser.astro,
+ * CaseStudyArticle.astro, Header.astro). */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html {
     scroll-behavior: auto !important;
+  }
+
+  .animate-fadeIn,
+  .skeleton-shimmer::after,
+  .animate-pulse,
+  .animate-bounce,
+  .animate-spin,
+  .animate-ping {
+    animation: none !important;
+  }
+
+  .theme-rotate {
+    transition: none !important;
   }
 }
 
@@ -490,32 +472,6 @@ pre {
 [data-experience-tier="tier-1"] .tier-3-only,
 [data-experience-tier="tier-2"] .tier-3-only {
   display: none !important;
-}
-
-/* ── Noise / grain overlay ──
- * Painted by `body::after` (the image is the `--noise-image` custom property set
- * on `<body>` by BaseLayout) rather than by a `div`. MOTION-12 moved it here for
- * two reasons: a full-screen `z-index: 9999` element is a hit-testing trap — the
- * tells audit forces `pointer-events: auto` while sampling and then reads the
- * grain layer as "text is covered by another element" on every page — and a
- * decorative layer does not need a DOM node at all. The paint is identical:
- * fixed, 200×200 tile, 3% opacity, `overlay` blend. The `tier-1` (lightning /
- * reduced-motion) opt-out still applies.
- */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.03;
-  mix-blend-mode: overlay;
-  background-image: var(--noise-image);
-  background-repeat: repeat;
-  background-size: 200px 200px;
-}
-[data-experience-tier="tier-1"] body::after {
-  display: none;
 }
 
 /* ── Card material depth (dark mode inset highlight) ── */

@@ -17,10 +17,6 @@ vi.mock("./CommandPalette", () => ({
   PALETTE_OPEN_EVENT: "opencode:palette",
 }));
 
-vi.mock("./CustomCursor", () => ({
-  default: () => null,
-}));
-
 vi.mock("sonner", () => ({
   Toaster: (props: { position: string }) => {
     toasterPosition.push(props.position);
@@ -28,7 +24,7 @@ vi.mock("sonner", () => ({
   },
 }));
 
-describe("GlobalChrome (composite: Toaster + AssistantBot + CommandPalette + CustomCursor)", () => {
+describe("GlobalChrome (composite: Toaster + AssistantBot + CommandPalette)", () => {
   it("renders assistant FAB, palette and toaster in one root", () => {
     render(<GlobalChrome />);
     expect(screen.getByLabelText("Buka assistant detAIministic")).toBeInTheDocument();
@@ -39,9 +35,5 @@ describe("GlobalChrome (composite: Toaster + AssistantBot + CommandPalette + Cus
   it("keeps the toaster anchored bottom-right", () => {
     render(<GlobalChrome />);
     expect(toasterPosition).toContain("bottom-right");
-  });
-
-  it("mounts without throwing (CustomCursor renders null)", () => {
-    expect(() => render(<GlobalChrome />)).not.toThrow();
   });
 });

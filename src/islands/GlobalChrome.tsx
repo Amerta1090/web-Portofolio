@@ -1,13 +1,11 @@
 import { Toaster } from "sonner";
 import AssistantBot from "./AssistantBot";
 import CommandPalette from "./CommandPalette";
-import CustomCursor from "./CustomCursor";
 
 /**
- * Composite island: global chrome — sonner Toaster, assistant FAB, command
- * palette and custom cursor — as ONE React root instead of four per page.
- * AmbientScene stays a separate `client:visible` island on purpose
- * (tier-3 gate + lazy R3F SceneContent must not hydrate eagerly).
+ * Composite island: global chrome — sonner Toaster, assistant FAB, and command
+ * palette — as ONE React root per page.
+ * (MOTION-13 removed CustomCursor from GlobalChrome and AmbientScene from BaseLayout.)
  */
 export default function GlobalChrome() {
   return (
@@ -25,7 +23,6 @@ export default function GlobalChrome() {
       />
       <AssistantBot />
       <CommandPalette />
-      <CustomCursor />
     </>
   );
 }

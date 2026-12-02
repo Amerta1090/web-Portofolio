@@ -236,3 +236,24 @@ Two harness defects fixed (reduced-motion hydration remount read as `animationNa
 | Reduced motion | `page.emulateMedia` + positive control; chart `path d` identical after 400 ms |
 | Negative proofs | caption changes when `weekendDropped` / `gaps` mutate; doubling the series leaves `outlierGaps` unchanged; `projects.json` exhibit claims must be exactly one each |
 | Full e2e suite | `gate:sprint` at close (or CI `.github/workflows/gate.yml`) |
+
+
+### MOTION-13 — Ambient decoration audit (2026-12-02)
+
+| Gate | Result |
+| --- | --- |
+| `validate-data` | OK — GitHub cache non-degenerate |
+| Unit (`gate:full`) | **1,139 / 1,139** (102 files; −11 `CustomCursor.test.tsx`, −1 `GlobalChrome.test.tsx`, +5 `ambient-audit.guard.test.ts`) |
+| `check:types` | 89 errors / 65 warnings — identical to `scripts/astro-baseline.json` |
+| Biome, touched files | 0 diagnostics on `GlobalChrome.tsx`, `GlobalChrome.test.tsx`, `ambient-audit.guard.test.ts` |
+| Build | 72 pages |
+| `check:links` | 1,512 same-site links across 73 pages, 0 broken |
+| `measure:routes` `/` | initial **150.4** (was 151.2) / reachable **171.1** (was 410.5, **−239.4 KB**) / html **30.3 KB**; islands **7 (3e/4d)** (was 8) |
+| `measure:routes` `/work/ai-quranic-tafsir` | initial **148.3** / reachable **152.0** (was 391.4, **−239.4 KB**) / html **18.3 KB**; islands **3 (2e/1d)** |
+| `measure:routes` `/lab` | initial **176.7** / reachable **264.1** (was 502.8, **−238.7 KB**) / html **19.5 KB**; islands **4 (4e/0d)** |
+| `measure:routes` `/data` | initial **154.0** / reachable **496.9** (was 500.6) / html **56.5 KB**; islands **8 (3e/5d)** |
+| `measure:runtime` `/` | `idleFpsAtTop` **0** (was 10) · `rafCalls` **4 / 5** (was 8 / 63) · scroll listeners **7 / 8** |
+| `measure:runtime` `/data` | `idleFpsAtTop` **2.5** (was 144.5) · `rafCalls` **5 / 98** (was 13 / 434) · scroll listeners **5 / 6** |
+| 375px Contact/FAB check | `overlap: false` at 375×812 (`/#contact`) |
+| E2E touched (`--workers=1`) | `assistant` **7/7** · `mobile-nav` **10/10** · `motion-chapters` **7/7** (+1 skipped `prefers-reduced-data`) |
+| MotionScore | `motionscore: command not found` — carried to MOTION-09 |

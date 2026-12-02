@@ -114,7 +114,7 @@ export default function AssistantBot() {
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: duration.normal, ease: easing["ease-out-back"] }}
-        className="fixed bottom-5 right-5 z-[9997] flex h-14 w-14 items-center justify-center rounded-full bg-brand text-on-brand shadow-lg shadow-black/40 transition-transform hover:scale-105 active:scale-95"
+        className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[9997] flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-brand text-on-brand ring-2 ring-bg-primary shadow-lg shadow-black/40 transition-transform hover:scale-105 active:scale-95"
         whileTap={{ scale: 0.9 }}
       >
         {open ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}

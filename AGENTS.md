@@ -6,8 +6,8 @@ Stack: Astro 6 + React 18 islands + Tailwind + `motion` + GSAP + D3 + Three/R3F 
 **Read next, only when needed:** `ARCHITECTURE.md` (where code lives) · `prompt.txt` (active sprint; untracked) · `docs/motion/STATUS.md` (programme state) · `docs/lessons/` (history, by topic).
 
 ## Current state
-- Active programme: **Motion Programme** (`docs/motion/`). Last done: **MOTION-28** (2026-12-01, journey, lab row, contact + panel). Next: **MOTION-13** (ambient decoration audit), then 15 → 22 → 09 → 16 → 23 → 10.
-- Baselines today: unit 1,146 tests · `check:types` 89 errors / 65 hints · `biome check .` 180 errors (tracked files only, deterministic — no A/B needed) · build 72 pages · `/` payload 151.2 / 410.5 / 30.7 KB (initial / reachable / html gz) · islands on `/` 8 · scroll listeners on `/` 6 / 7.
+- Active programme: **Motion Programme** (`docs/motion/`). Last done: **MOTION-13** (2026-12-02, ambient decoration audit, explicit reduced-motion, 375px Contact/FAB fix). Next: **MOTION-15** (evidence-first project detail pages), then 22 → 09 → 16 → 23 → 10.
+- Baselines today: unit 1,139 tests · `check:types` 89 errors / 65 warnings · `biome check .` 180 errors (tracked files only, deterministic — no A/B needed) · build 72 pages · `/` payload 150.4 / 171.1 / 30.3 KB (initial / reachable / html gz) · islands on `/` 7 · scroll listeners on `/` 7 / 8 · `idleFpsAtTop` 0.
 
 ## Verification contract
 - **Batch 3–5 tasks per pass**, then `bun run gate:fast` (~2 min: `vitest --changed` + `check:types`). A red gate stops the batch.

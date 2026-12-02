@@ -1486,3 +1486,18 @@ repositories are recorded in `STORYBOARD.md` §Concept, not fixed here.
 **Verification:** unit 1,146/1,146 · `check:types` 89/66 (unchanged) · build 72 pages · links 1,474/0 · touched e2e: `flagship-exhibits` 6/6, `project-cards` + `work` 37/37 (`--workers=1`) · `validate-data` OK.
 
 **DoD:** touched unit + e2e specs, payload per exhibit, docs, commit.
+
+---
+
+## MOTION-13 — Ambient decoration audit
+
+**Status:** `DONE` (2026-12-02)
+**Priority:** P2
+**Objective:** Every always-on decorative effect must justify its cost or go.
+**Outcome:** Measured keep/remove decisions for every ambient layer; removed `AmbientScene`/`SceneContent` (R3F), `CustomCursor`, `body::after` noise overlay, dead `--glow-warmth` script/token, and `LanguageNebula` infinite decorative loops; replaced global `0.01ms` reduced-motion kill with explicit `animation: none` (D-04); fixed 375px Contact/FAB overlap.
+
+**Tasks**
+- [x] M13.1 Measured baseline and post-audit payload (`measure:routes`) and runtime (`measure:runtime`) across `/`, `/work/ai-quranic-tafsir`, `/lab`, `/data`. (`motionscore` CLI remains unavailable in PATH; blocker carried to MOTION-09.)
+- [x] M13.2 Removed `AmbientScene.tsx` + `SceneContent.tsx` (−239.4 KB gz reachable JS on `/`, −1 island/page), `CustomCursor.tsx` + `CustomCursor.test.tsx` + `.custom-cursor*` CSS (`idleFpsAtTop` 10 → 0 on `/`), `body::after` noise overlay + `--noise-image`, dead `--glow-warmth` inline script + token (0 readers), and `LanguageNebula.tsx` 30 rising particles + infinite SVG wave (`idleFpsAtTop` 144.5 → 2.5 on `/data`). Kept `AssistantBot` (tested interactive feature) and fixed 375px Contact CTA overlap (`.contact-photo` 56svh → 28svh on mobile; FAB `h-12 w-12 bottom-4 right-4` + `ring-2 ring-bg-primary`; verified `overlap: false`).
+- [x] M13.3 Replaced global `animation-duration: 0.01ms` / `transition-duration: 0.01ms` wildcard in `src/styles/global.css` with explicit `animation: none !important` (`.animate-fadeIn`, `.skeleton-shimmer::after`, `.animate-pulse`, `.animate-bounce`, `.animate-spin`, `.animate-ping`), `scroll-behavior: auto !important` on `html`, and `transition: none !important` on `.theme-rotate`.
+- [x] M13.4 Added `src/lib/ambient-audit.guard.test.ts` (5 tests); verified reduced-motion e2e (`mobile-nav` 10/10, `motion-chapters` 7/7 + 1 skipped `prefers-reduced-data`, `assistant` 7/7) and `gate:full` (1,139/1,139 unit + `check:types` clean).

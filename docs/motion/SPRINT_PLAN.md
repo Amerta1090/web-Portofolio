@@ -48,41 +48,9 @@ regression.
 
 ---
 
-## MOTION-13 — Ambient decoration audit
-
-**Status:** `READY` (2026-12-01, after MOTION-28 — runs on the final page)
-**Priority:** P2
-**Objective:** Every always-on decorative effect must justify its cost or go.
-**Outcome:** A measured keep/remove decision for each ambient effect.
-
-**Dependencies:** MOTION-21 (the signature moment decides which ambient layers stay).
-
-**Scope:** `AmbientScene` (R3F, every page), `CustomCursor`, `.noise-overlay`,
-infinite loops in `LanguageNebula.tsx` and `CreativeLabPill.tsx`, the
-time-of-day warmth script, the global `0.01ms` reduced-motion rule.
-**Exclusions:** gallery experiments (they own the experimental budget).
-
-**Tasks**
-- [ ] M13.1 A/B each effect off (preseden §M-4.2): payload, runtime RAF,
-      GPU, MotionScore findings.
-- [ ] M13.2 Decide keep/remove per effect; remove dead or costly ones (Rule 3).
-- [ ] M13.3 Replace the global `animation-duration: 0.01ms` reduced-motion rule
-      with explicit `animation: none` blocks where it is still the only
-      mechanism (D-04; impeccable audit flags the global kill).
-- [ ] M13.4 Verify infinite loops pause off-screen and stop under reduced motion.
-
-**Acceptance criteria**
-- No infinite decorative loop runs off-screen or under reduced motion.
-- Each kept ambient effect has a measured cost and a written reason.
-
-**Definition of Done / verification:** `measure:runtime`, MotionScore range,
-reduced-motion e2e with `emulateMedia` + `matchMedia` readback, docs.
-
----
-
 ## MOTION-15 — Evidence-first project detail pages
 
-**Status:** `PLANNED` (added 2026-10-31, `RESEARCH.md` §7.3)
+**Status:** `READY` (2026-12-02, after MOTION-13; added 2026-10-31, `RESEARCH.md` §7.3)
 **Priority:** P2
 **Objective:** A project page shows what was built before it explains it.
 **Outcome:** Rubric A5 = 2 and V2 holds on detail routes: evidence (image,

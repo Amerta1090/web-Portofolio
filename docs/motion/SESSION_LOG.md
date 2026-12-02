@@ -1946,3 +1946,28 @@ re-run (MOTION-28 M28.3).
 - Frames: `docs/motion/frames/m28-{journey,lab,contact}-1440.jpg`, `docs/motion/frames/m28-contact-375.jpg`.
 
 **Commit:** `motion: MOTION-28 journey, lab row, contact + panel`.
+
+---
+
+## 2026-12-02 — MOTION-13: Ambient decoration audit & reduced-motion cleanup
+
+**Measured & Decided (M13.1–M13.2, VERIFIED).**
+- **`AmbientScene` + `SceneContent` (R3F, every page) — REMOVED:** Pulled ~237.5 KB gz (`873 KB` raw `three` + `@react-three/fiber` + `@react-three/drei`) into every route's reachable graph and ran a continuous `frameloop="always"` WebGL canvas on tier-3 devices for 4 shapes at 2–3.75% opacity. Removing dropped reachable JS on `/` **410.5 → 171.1 KB (−58.3%)**, `/work/ai-quranic-tafsir` **391.4 → 152.0 KB (−61.2%)**, `/lab` **502.8 → 264.1 KB (−47.5%)**, and −1 island on every page. (`RepositoryGalaxy3D` on `/data` keeps its own lazy R3F chunk.)
+- **`CustomCursor` (in `GlobalChrome`, every page) — REMOVED:** Ran an infinite 60fps `requestAnimationFrame` loop even while idle (`idleFpsAtTop: 10` on `/`), appended 2 fixed DOM nodes, and attached listeners to every `a, button`. Deleted `CustomCursor.tsx`, `CustomCursor.test.tsx`, and `.custom-cursor*` CSS (`damping.ts` kept for `RepositoryGalaxy3D`).
+- **`.noise-overlay` (`body::after` + `--noise-image`) — REMOVED:** Full-viewport `position: fixed; mix-blend-mode: overlay` at 3% opacity + inline SVG data URI on every `<body>`, conflicting with D-01.
+- **Time-of-day warmth script (`--glow-warmth`) — REMOVED:** Inline `<script is:inline>` in `BaseLayout.astro` + `--glow-warmth: 1` in `theme.css` had **0 readers** anywhere in the repo (dead code after `BorderGlow` removal).
+- **`LanguageNebula.tsx` infinite loops — REMOVED:** 30 rising `motion.div` particles (`repeat: Infinity`, unseeded `Math.random()`) + infinite SVG `<motion.path>` morph with `useInView({ once: true })` burned `idleFpsAtTop: 144.5` off-screen on `/data`. Kept the interactive language ribbon, hover spring, tooltip, and `ChartDataTable`.
+- **`GlobalChrome` chat FAB (`AssistantBot`) — KEPT, FIXED 375px OVERLAP:** Adjusted mobile `.contact-photo` (`56svh → 28svh` in `Contact.astro`) and mobile FAB sizing/ring (`h-12 w-12 bottom-4 right-4 ring-2 ring-bg-primary` in `AssistantBot.tsx`). Verified `overlap: false` at 375×812 on `/#contact`.
+
+**Reduced motion (M13.3–M13.4).**
+- Replaced global `animation-duration: 0.01ms` / `transition-duration: 0.01ms` in `src/styles/global.css` with explicit `animation: none !important` (`.animate-fadeIn`, `.skeleton-shimmer::after`, `.animate-pulse`, `.animate-bounce`, `.animate-spin`, `.animate-ping`), `html { scroll-behavior: auto !important }`, and `.theme-rotate { transition: none !important }`.
+- Added source guard `src/lib/ambient-audit.guard.test.ts` (5 tests).
+
+**Verified (VERIFIED).**
+- `gate:full`: **1,139 / 1,139** unit tests (102 files), `check:types` **89 errors / 65 warnings** (identical to baseline).
+- Build **72 pages**, `check:links` **1,512 / 0 broken**.
+- Runtime: `/` `idleFpsAtTop` **0** (was 10), `rafCalls` **4 / 5** (was 8 / 63); `/data` `idleFpsAtTop` **2.5** (was 144.5), `rafCalls` **5 / 98** (was 13 / 434).
+- E2E (`--workers=1`): `assistant` **7/7**, `mobile-nav` **10/10**, `motion-chapters` **7/7** (+1 skipped `prefers-reduced-data`).
+- MotionScore: `motionscore: command not found` (blocker remains for MOTION-09).
+
+**Commit:** `motion: MOTION-13 ambient decoration audit & reduced-motion cleanup`.

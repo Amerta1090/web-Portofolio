@@ -25,10 +25,6 @@
 :root,
 .light {
   --radius: 0.5rem;
-  /* Decorative only: the time-of-day script scales the BorderGlow warm stops
-     through this scalar (0.3–1). It is a number, not a colour, so the palette
-     cannot be overridden at runtime (D-14). */
-  --glow-warmth: 1;
 
   /* ── Semantic tokens ── */
   --color-surface-primary: #f2f2ee;

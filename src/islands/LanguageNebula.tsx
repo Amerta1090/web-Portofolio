@@ -1,8 +1,8 @@
-import { motion, useInView, AnimatePresence } from "motion/react";
-import { useRef, useState, useMemo } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useMemo, useState } from "react";
 import ChartDataTable from "../components/atoms/ChartDataTable";
-import type { GitHubLangStats, GitHubRepo } from "../types/github";
 import { useHydratedReducedMotion } from "../lib/useHydratedReducedMotion";
+import type { GitHubLangStats, GitHubRepo } from "../types/github";
 
 interface Props {
   languages: GitHubLangStats[];
@@ -20,11 +20,7 @@ const COLORS = [
   "var(--color-data-other)",
 ];
 
-const PARTICLE_COUNT = 30;
-
 export default function LanguageNebula({ languages, allRepos }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-64px" });
   const prefersReduced = useHydratedReducedMotion();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
@@ -40,26 +36,13 @@ export default function LanguageNebula({ languages, allRepos }: Props) {
     return map;
   }, [allRepos]);
 
-  const particles = useMemo(() => {
-    return Array.from({ length: PARTICLE_COUNT }, (_, i) => ({
-      id: i,
-      langIdx: Math.floor(Math.random() * languages.length),
-      x: Math.random() * 100,
-      size: 1.5 + Math.random() * 2.5,
-      delay: Math.random() * 8,
-      duration: 5 + Math.random() * 5,
-      drift: (Math.random() - 0.5) * 40,
-      wobble: Math.random() * 20,
-    }));
-  }, [languages.length]);
-
   if (!languages.length) {
     return null;
   }
 
-  if (prefersReduced || !isInView) {
+  if (prefersReduced) {
     return (
-      <div ref={ref} className="w-full">
+      <div className="w-full">
         <div className="flex h-10 rounded-lg overflow-hidden">
           {languages.map((lang, i) => (
             <div
@@ -95,7 +78,11 @@ export default function LanguageNebula({ languages, allRepos }: Props) {
           id="languages-nebula"
           caption="Programming languages by share"
           headers={["Language", "Share (%)", "Repos"]}
-          rows={languages.map((l) => [l.language, l.percentage, langRepoCount.get(l.language) ?? 0])}
+          rows={languages.map((l) => [
+            l.language,
+            l.percentage,
+            langRepoCount.get(l.language) ?? 0,
+          ])}
         />
       </div>
     );
@@ -104,7 +91,7 @@ export default function LanguageNebula({ languages, allRepos }: Props) {
   const total = languages.reduce((s, l) => s + l.percentage, 0);
 
   const computeSegmentX = (idx: number) => {
-    return languages.slice(0, idx).reduce((s, l) => s + l.percentage, 0) / total * 100;
+    return (languages.slice(0, idx).reduce((s, l) => s + l.percentage, 0) / total) * 100;
   };
 
   const handleMouseEnter = (idx: number) => {
@@ -121,58 +108,16 @@ export default function LanguageNebula({ languages, allRepos }: Props) {
   };
 
   return (
-    <div ref={ref} className="w-full">
+    <div className="w-full">
       <div className="relative">
-        {/* Particles layer */}
-        <div className="relative h-20 overflow-hidden mb-1" aria-hidden="true">
-          {particles.map((p) => {
-            const lang = languages[p.langIdx] ?? languages[0];
-            const color = COLORS[p.langIdx % COLORS.length];
-            const segStart = computeSegmentX(p.langIdx);
-            const segWidth = (lang.percentage / total) * 100;
-            const startX = segStart + Math.random() * segWidth;
-
-            return (
-              <motion.div
-                key={p.id}
-                className="absolute rounded-full"
-                style={{
-                  left: `${startX}%`,
-                  width: p.size,
-                  height: p.size,
-                  backgroundColor: color,
-                  boxShadow: `0 0 6px ${color}`,
-                }}
-                initial={{ bottom: "-5%", opacity: 0.9, x: 0 }}
-                animate={{
-                  bottom: "105%",
-                  opacity: 0,
-                  x: p.drift + Math.sin(p.id) * p.wobble * 0.3,
-                }}
-                transition={{
-                  duration: p.duration,
-                  delay: p.delay,
-                  repeat: Infinity,
-                  ease: "linear",
-                  repeatDelay: Math.random() * 4,
-                }}
-              />
-            );
-          })}
-        </div>
-
-        {/* MOTION-12 removed the aurora glow layer that sat behind the ribbon:
-            a 20px-tall blurred copy of the same colour stops at 20% opacity. It
-            added no reading of the data (the SVG beneath already draws every
-            segment with its own weight and colour) and it was the last
-            `gradient` tell on /data. Depth comes from the ribbon's own blur.
-        */}
+        {/* MOTION-13 removed the 30 infinite rising particle divs and infinite
+            SVG wave path morph (which burned ~144 RAF frames/s off-screen on
+            /data after scrolling back to top and used unseeded Math.random()).
+            The interactive ribbon, hover spring, tooltip, and ChartDataTable
+            stay intact. */}
 
         {/* Nebula ribbon */}
-        <div
-          className="relative rounded-xl overflow-hidden"
-          onMouseMove={handleMouseMove}
-        >
+        <div className="relative rounded-xl overflow-hidden" onMouseMove={handleMouseMove}>
           <svg
             viewBox="0 0 1000 80"
             className="w-full h-auto"
@@ -195,17 +140,6 @@ export default function LanguageNebula({ languages, allRepos }: Props) {
                 <stop offset="100%" stopColor="white" stopOpacity={0.05} />
               </linearGradient>
             </defs>
-
-            {/* Bottom wave decoration */}
-            <motion.path
-              d={`M0,75 Q250,65 500,75 T1000,75`}
-              fill="none"
-              stroke="white"
-              strokeWidth={0.5}
-              opacity={0.15}
-              animate={{ d: ["M0,75 Q250,65 500,75 T1000,75", "M0,78 Q250,72 500,76 T1000,78"] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            />
 
             {/* Language segments */}
             {languages.map((lang, i) => {
@@ -268,7 +202,15 @@ export default function LanguageNebula({ languages, allRepos }: Props) {
             })}
 
             {/* Shine overlay */}
-            <rect x={0} y={12} width={1000} height={56} rx={4} fill="url(#nebula-shine)" pointerEvents="none" />
+            <rect
+              x={0}
+              y={12}
+              width={1000}
+              height={56}
+              rx={4}
+              fill="url(#nebula-shine)"
+              pointerEvents="none"
+            />
           </svg>
         </div>
 
@@ -334,7 +276,10 @@ export default function LanguageNebula({ languages, allRepos }: Props) {
               </div>
               <div className="text-xs text-white/60 space-y-0.5">
                 <p>
-                  <span className="text-white/90 font-medium">{languages[hoveredIdx].percentage}%</span> of codebase
+                  <span className="text-white/90 font-medium">
+                    {languages[hoveredIdx].percentage}%
+                  </span>{" "}
+                  of codebase
                 </p>
                 {langRepoCount.size > 0 && (
                   <p>
