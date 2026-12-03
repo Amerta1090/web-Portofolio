@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getFaq, buildFaqLd, getCertifications } from "./data";
+import { getFaq, buildFaqLd, buildWebSiteLd, getCertifications } from "./data";
 
 describe("getFaq", () => {
   it("returns all faq items", () => {
@@ -63,5 +63,17 @@ describe("buildFaqLd", () => {
 
   it("is JSON-serializable (no circular refs)", () => {
     expect(() => JSON.stringify(buildFaqLd())).not.toThrow();
+  });
+});
+
+describe("buildWebSiteLd", () => {
+  it("returns a valid WebSite JSON-LD shape for Google Site Name", () => {
+    const ld = buildWebSiteLd();
+    expect(ld["@context"]).toBe("https://schema.org");
+    expect(ld["@type"]).toBe("WebSite");
+    expect(ld.name).toBe("Abdul Majid Ridwan Tyastonoatmaja");
+    expect(ld.url).toMatch(/^https:\/\/.+\/$/);
+    expect(Array.isArray(ld.alternateName)).toBe(true);
+    expect(() => JSON.stringify(ld)).not.toThrow();
   });
 });

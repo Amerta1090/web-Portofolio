@@ -16,6 +16,7 @@ import projectsData from "../../data/projects.json";
 import skillsData from "../../data/skills.json";
 import volunteeringData from "../../data/volunteering.json";
 import faqData from "../../data/faq.json";
+import { SITE } from "./constants";
 
 export function getProfile(): Profile {
   return profileData as Profile;
@@ -81,6 +82,16 @@ export function buildFaqLd() {
       name: f.question,
       acceptedAnswer: { "@type": "Answer", text: f.answer },
     })),
+  };
+}
+
+export function buildWebSiteLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE.author,
+    alternateName: ["Abdul Majid", "Abdul Majid Ridwan"],
+    url: `${SITE.url}/`,
   };
 }
 

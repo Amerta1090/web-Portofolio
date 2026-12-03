@@ -9,7 +9,7 @@ import Footer from "../components/templates/Footer.astro";
 import Header from "../components/templates/Header.astro";
 import GlobalChrome from "../islands/GlobalChrome";
 import { SITE } from "../lib/constants";
-import { buildFaqLd } from "../lib/data";
+import { buildFaqLd, buildWebSiteLd } from "../lib/data";
 
 export interface Props {
   title?: string;
@@ -47,6 +47,16 @@ const ogImageUrl = ogImage
 const currentPath = Astro.url.pathname;
 
 const faqLd = buildFaqLd();
+const websiteLd = buildWebSiteLd();
+const isHomePage = currentPath === "/" || currentPath === "";
+const primaryLd = Astro.props.jsonLd ?? {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: SITE.author,
+  jobTitle: "AI/ML Engineer & Systems Builder",
+  url: SITE.url,
+  sameAs: [SITE.github, SITE.linkedin],
+};
 
 const cfAnalyticsToken = import.meta.env.CF_ANALYTICS_TOKEN;
 
@@ -115,19 +125,18 @@ const pageTurn: TransitionDirectionalAnimations = {
     <meta name="twitter:image:alt" content={description} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" id="favicon" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32 48x48" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="canonical" href={canonical} />
     <ClientRouter />
 
-    <script is:inline type="application/ld+json">
-      {JSON.stringify(Astro.props.jsonLd ?? {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        name: SITE.author,
-        jobTitle: "AI/ML Engineer & Systems Builder",
-        url: SITE.url,
-        sameAs: [SITE.github, SITE.linkedin],
-      })}
-    </script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(primaryLd)} />
+
+    {isHomePage && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(websiteLd)} />
+    )}
 
     <script is:inline type="application/ld+json" set:html={JSON.stringify(faqLd)} />
 
