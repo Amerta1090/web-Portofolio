@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-01",
+  "generated": "2026-12-03",
   "total": 89,
-  "warnings": 65,
+  "warnings": 64,
   "note": "Regenerate with `bun run check:types:update` after a change that legitimately adds or removes diagnostics.",
   "byFileKindCode": {
     "src/components/atoms/Button.tsx|error|2322": 1,
@@ -14,7 +14,6 @@
     "src/components/game-menu/SubMenuPanel.tsx|warning|6133": 2,
     "src/components/organisms/GitHubUniverse.astro|error|2322": 3,
     "src/components/templates/CaseStudyArticle.astro|error|7006": 2,
-    "src/components/templates/CaseStudyArticle.astro|warning|6133": 1,
     "src/content/__tests__/case-studies.test.ts|error|2322": 1,
     "src/islands/AssistantBot.test.tsx|warning|6133": 1,
     "src/islands/EasterEgg.tsx|warning|6133": 2,

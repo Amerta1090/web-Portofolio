@@ -48,44 +48,6 @@ regression.
 
 ---
 
-## MOTION-15 — Evidence-first project detail pages
-
-**Status:** `READY` (2026-12-02, after MOTION-13; added 2026-10-31, `RESEARCH.md` §7.3)
-**Priority:** P2
-**Objective:** A project page shows what was built before it explains it.
-**Outcome:** Rubric A5 = 2 and V2 holds on detail routes: evidence (image,
-diagram, or headline metric) above the fold on every `/projects/[slug]`;
-highlights read as structured problem → approach → result, not one paragraph
-in a box.
-
-**Dependencies:** MOTION-11 (the evidence), MOTION-14 (palette).
-
-**Scope:** `src/pages/work/[slug].astro` (merged in MOTION-18), project data fields that already
-exist (`highlights`, `skills`, `links`, `period`, `association`), the type
-hierarchy from MOTION-12.
-**Exclusions:** no new route, no invented metric (Rule 7), no CMS.
-
-**Tasks**
-- [ ] M15.1 Measure today: per detail page, what sits above the fold at 1440
-      and 375 (expected: title + date + chip + text box).
-- [ ] M15.2 Evidence block above the fold from MOTION-11 assets, or a
-      data-derived figure (stack diagram from `skills`, timeline from
-      `period`) when no image exists — derived, never invented.
-- [ ] M15.3 Split `highlights` into readable structure only where the source
-      text already has labelled parts ("Logic & Parsing:", "Efficiency Gain:");
-      otherwise keep prose, set at reading measure (65ch).
-- [ ] M15.4 Apply the MOTION-12 + MOTION-25 type hierarchy (display face for the page
-      title if that is the decision) and verify no-JS and reduced motion.
-
-**Acceptance criteria**
-- Evidence above the fold on 22/22 detail pages at 1440 and 375.
-- No text box wider than the reading measure.
-- `projects-detail` e2e extended; no dead control (Task 0.5 guard stays green).
-
-**Definition of Done / verification:** e2e, screenshots, build, payload.
-
----
-
 ## MOTION-16 — Rating gate (KKM 8.5)
 
 **Status:** `PLANNED` (added 2026-10-31)
@@ -151,7 +113,7 @@ follow-up sprint is created.
 
 ## MOTION-22 — Design notes (colophon)
 
-**Status:** `PLANNED` (added 2026-10-31, `RESEARCH.md` §8)
+**Status:** `READY` (2026-12-03, after MOTION-15; added 2026-10-31, `RESEARCH.md` §8)
 **Priority:** P2
 **Objective:** Make the applied design theory visible to developers.
 **Outcome:** A `/design` (or `/colophon`) page generated from the real tokens: grid, type scale with ratios, OKLCH palette with live contrast numbers, motion tokens and rules, asset families, performance budget — a living spec, not a blog post.

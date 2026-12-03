@@ -1,0 +1,260 @@
+---
+/**
+ * Evidence block rendered above the fold on every `/work/[slug]` detail page
+ * (MOTION-15). Pure static HTML + inline SVG — zero client JavaScript, zero
+ * animation, 100% derived from `data/projects.json`, theme-aware via CSS tokens.
+ */
+import type { ProjectEvidenceModel } from "../../lib/project-detail";
+
+interface Props {
+  evidence: ProjectEvidenceModel;
+  /** Suppress the standalone headlineFigure bar when the parent already renders a metrics grid (CaseStudyArticle). */
+  hideHeadlineFigure?: boolean;
+}
+
+const { evidence, hideHeadlineFigure = false } = Astro.props;
+const {
+  kind,
+  image,
+  timeline,
+  categoryLabel,
+  categoryColorVar,
+  skills,
+  provenance,
+  artefactsSummary,
+  headlineFigure,
+} = evidence;
+
+const trackX = 24;
+const trackW = 592;
+const spanLen = Math.max(1, timeline.spanEndIndex - timeline.spanStartIndex);
+const barX = Math.round((trackX + timeline.startFrac * trackW) * 10) / 10;
+const barW = Math.max(
+  14,
+  Math.round((timeline.endFrac - timeline.startFrac) * trackW * 10) / 10,
+);
+const barClampedX = Math.min(trackX + trackW - barW, barX);
+
+const yearTicks = timeline.axisYears.map((year) => {
+  const frac = (year * 12 - timeline.spanStartIndex) / spanLen;
+  return {
+    year,
+    x: Math.round((trackX + frac * trackW) * 10) / 10,
+  };
+});
+
+// Layout up to 3 skill nodes cleanly on the right of the category anchor.
+const visibleSkills = skills.slice(0, 3);
+const skillRows = visibleSkills.map((name, idx) => {
+  const count = visibleSkills.length;
+  const rowH = count === 1 ? 32 : count === 2 ? 26 : 22;
+  const gap = count === 2 ? 8 : 5;
+  const totalH = count * rowH + (count - 1) * gap;
+  const startY = 88 + Math.round((64 - totalH) / 2);
+  const y = startY + idx * (rowH + gap);
+  return {
+    name,
+    y,
+    h: rowH,
+    midY: y + rowH / 2,
+  };
+});
+
+const webpSrcSet =
+  image && image.variants.length > 0
+    ? image.variants.map((v) => `${v.src} ${v.width}w`).join(", ")
+    : null;
+
+const svgLabel = `Data-derived project plate: ${categoryLabel}, active ${timeline.period.raw} (${timeline.period.durationLabel}), built with ${skills.join(", ")}.`;
+---
+
+<figure
+  id="evidence"
+  data-project-evidence={kind}
+  class="bg-bg-secondary border border-border rounded-xl overflow-hidden mb-8"
+>
+  {!hideHeadlineFigure && headlineFigure && (
+    <div class="px-5 py-3.5 border-b border-border flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <span class="text-numeral text-2xl md:text-3xl text-brand leading-none">
+        {headlineFigure.value}
+      </span>
+      <span class="text-sm text-text-secondary">
+        {headlineFigure.caption}
+      </span>
+    </div>
+  )}
+
+  {kind === "image" && image ? (
+    <div class="bg-bg-tertiary/40">
+      <picture>
+        {webpSrcSet && (
+          <source
+            type="image/webp"
+            srcset={webpSrcSet}
+            sizes="(min-width: 1024px) 720px, 100vw"
+          />
+        )}
+        <img
+          src={image.src}
+          alt={image.alt}
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+          class={
+            image.isSvg
+              ? "block w-full max-h-[280px] object-contain bg-bg-secondary p-3"
+              : "block w-full max-h-[280px] object-cover object-top"
+          }
+        />
+      </picture>
+    </div>
+  ) : (
+    <div class="bg-bg-secondary">
+      <svg
+        viewBox="0 0 640 156"
+        role="img"
+        aria-label={svgLabel}
+        class="block w-full h-auto"
+      >
+        <title>{svgLabel}</title>
+
+        {/* Band 1: Build timeline derived from project.period vs portfolio span */}
+        <text
+          x={trackX}
+          y="26"
+          font-size="11"
+          font-weight="500"
+          fill="var(--color-text-secondary)"
+        >
+          Build window
+        </text>
+        <text
+          x={trackX + trackW}
+          y="26"
+          font-size="11"
+          font-weight="500"
+          text-anchor="end"
+          fill="var(--color-text-primary)"
+        >
+          {timeline.period.raw} · {timeline.period.durationLabel}
+        </text>
+
+        <rect
+          x={trackX}
+          y="40"
+          width={trackW}
+          height="4"
+          rx="2"
+          fill="var(--color-border)"
+        />
+        {yearTicks.map((tick) => (
+          <g>
+            <line
+              x1={tick.x}
+              y1="36"
+              x2={tick.x}
+              y2="50"
+              stroke="var(--color-border-strong)"
+              stroke-width="1"
+            />
+            <text
+              x={tick.x}
+              y="64"
+              font-size="10"
+              text-anchor="middle"
+              fill="var(--color-text-secondary)"
+            >
+              {tick.year}
+            </text>
+          </g>
+        ))}
+        <rect
+          x={barClampedX}
+          y="37"
+          width={barW}
+          height="10"
+          rx="5"
+          fill={`var(${categoryColorVar})`}
+        />
+
+        <line
+          x1={trackX}
+          y1="78"
+          x2={trackX + trackW}
+          y2="78"
+          stroke="var(--color-border)"
+          stroke-width="1"
+        />
+
+        {/* Band 2: Domain anchor -> stack capabilities derived from project.skills */}
+        <rect
+          x={trackX}
+          y="104"
+          width="176"
+          height="32"
+          rx="6"
+          fill="var(--color-surface-tertiary)"
+          stroke="var(--color-border)"
+          stroke-width="1"
+        />
+        <rect
+          x={trackX}
+          y="104"
+          width="4"
+          height="32"
+          rx="2"
+          fill={`var(${categoryColorVar})`}
+        />
+        <text
+          x={trackX + 16}
+          y="124"
+          font-size="12"
+          font-weight="600"
+          fill="var(--color-text-primary)"
+        >
+          {categoryLabel}
+        </text>
+
+        {skillRows.map((row) => (
+          <g>
+            <path
+              d={`M ${trackX + 176} 120 C ${trackX + 206} 120, ${trackX + 206} ${row.midY}, ${trackX + 232} ${row.midY}`}
+              fill="none"
+              stroke="var(--color-border-strong)"
+              stroke-width="1.25"
+            />
+            <rect
+              x={trackX + 232}
+              y={row.y}
+              width="360"
+              height={row.h}
+              rx="6"
+              fill="var(--color-surface-primary)"
+              stroke="var(--color-border)"
+              stroke-width="1"
+            />
+            <circle
+              cx={trackX + 246}
+              cy={row.midY}
+              r="3"
+              fill={`var(${categoryColorVar})`}
+            />
+            <text
+              x={trackX + 258}
+              y={row.midY + 4}
+              font-size="12"
+              fill="var(--color-text-primary)"
+            >
+              {row.name}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  )}
+
+  <figcaption class="px-5 py-3 border-t border-border bg-bg-secondary/80 text-xs text-text-secondary flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+    <span class="font-medium text-text-primary">{provenance}</span>
+    <span>{artefactsSummary}</span>
+  </figcaption>
+</figure>

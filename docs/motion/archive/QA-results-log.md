@@ -257,3 +257,22 @@ Two harness defects fixed (reduced-motion hydration remount read as `animationNa
 | 375px Contact/FAB check | `overlap: false` at 375×812 (`/#contact`) |
 | E2E touched (`--workers=1`) | `assistant` **7/7** · `mobile-nav` **10/10** · `motion-chapters` **7/7** (+1 skipped `prefers-reduced-data`) |
 | MotionScore | **S-tier (87/100)** via `motionscore@0.2.2` — Desktop S (Anim S, Scroll A 8 listeners, Thrash S max rAF 1, GPU A 127 MB @2x), Mobile S (Anim S, Scroll A 5 listeners, Thrash S, GPU B 275 MB @3x), **0 D/F findings** |
+
+
+---
+
+## MOTION-15 — Evidence-first project detail pages (2026-12-03)
+
+| Gate | Result |
+| --- | --- |
+| `validate-data` | OK — GitHub cache non-degenerate |
+| Unit (`gate:full`) | **1,150 / 1,150** (103 files; +11 `project-detail.test.ts`; `projects-detail.dead-control.test.ts` 5/5) |
+| `check:types` | 89 errors / 64 warnings — identical to updated `scripts/astro-baseline.json` (−1 warning: unused `headings` in `CaseStudyArticle.astro`) |
+| Biome, touched files | 0 diagnostics on `project-detail.ts`, `project-detail.test.ts`, `projects-detail.spec.ts` |
+| Build | 72 pages |
+| `check:links` | 1,537 same-site links across 73 pages, 0 broken |
+| `measure:routes` `/` | initial **150.4** / reachable **171.1** / html **30.3 KB**; islands **7 (3e/4d)** (0 B delta) |
+| `measure:routes` `/work/ai-quranic-tafsir` | initial **148.3** / reachable **152.0** / html **18.6 KB** (+0.3 KB HTML, 0 B JS); islands **3 (2e/1d)** |
+| `measure:routes` `/lab` | initial **176.7** / reachable **264.1** / html **19.5 KB**; islands **4 (4e/0d)** (0 B delta) |
+| Above-the-fold probe (22/22) | @1440: **22/22** evidence above fold (was 2/22), **0/22** >680px prose (`maxP=596px`, was 20/22), **0/22** overflow · @375: **22/22** evidence above fold (was 2/22), **0/22** overflow |
+| E2E touched (`--workers=1`) | `projects-detail` **10/10** (incl. no-JS + reduced motion) · `work` **32/32** |

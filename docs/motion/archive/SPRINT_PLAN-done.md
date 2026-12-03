@@ -1501,3 +1501,19 @@ repositories are recorded in `STORYBOARD.md` §Concept, not fixed here.
 - [x] M13.2 Removed `AmbientScene.tsx` + `SceneContent.tsx` (−239.4 KB gz reachable JS on `/`, −1 island/page), `CustomCursor.tsx` + `CustomCursor.test.tsx` + `.custom-cursor*` CSS (`idleFpsAtTop` 10 → 0 on `/`), `body::after` noise overlay + `--noise-image`, dead `--glow-warmth` inline script + token (0 readers), and `LanguageNebula.tsx` 30 rising particles + infinite SVG wave (`idleFpsAtTop` 144.5 → 2.5 on `/data`). Kept `AssistantBot` (tested interactive feature) and fixed 375px Contact CTA overlap (`.contact-photo` 56svh → 28svh on mobile; FAB `h-12 w-12 bottom-4 right-4` + `ring-2 ring-bg-primary`; verified `overlap: false`).
 - [x] M13.3 Replaced global `animation-duration: 0.01ms` / `transition-duration: 0.01ms` wildcard in `src/styles/global.css` with explicit `animation: none !important` (`.animate-fadeIn`, `.skeleton-shimmer::after`, `.animate-pulse`, `.animate-bounce`, `.animate-spin`, `.animate-ping`), `scroll-behavior: auto !important` on `html`, and `transition: none !important` on `.theme-rotate`.
 - [x] M13.4 Added `src/lib/ambient-audit.guard.test.ts` (5 tests); verified reduced-motion e2e (`mobile-nav` 10/10, `motion-chapters` 7/7 + 1 skipped `prefers-reduced-data`, `assistant` 7/7) and `gate:full` (1,139/1,139 unit + `check:types` clean).
+
+
+---
+
+## MOTION-15 — Evidence-first project detail pages
+
+**Status:** `DONE` (2026-12-03)
+**Priority:** P2
+**Objective:** A project page shows what was built before it explains it.
+**Outcome:** Rubric A5 = 2 and V2 holds on detail routes: evidence (owned image/SVG or zero-JS data-derived timeline + stack figure) sits above the fold on 22/22 `/work/<slug>` pages at 1440 and 375; highlights split cleanly where source text has labelled parts and stay within 65ch reading measure (`596px`) across all 22 pages; MOTION-12 + MOTION-25 display hierarchy and wide `.text-numeral` metrics applied.
+
+**Tasks**
+- [x] M15.1 Measured baseline across all 22 `/work/<slug>` pages at 1440×900 and 375×812: 2/22 had evidence above the fold (the 2 case studies); 20/22 `ProjectArticle` pages had 0 above-the-fold evidence and 830px-wide prose boxes.
+- [x] M15.2 Built `src/lib/project-detail.ts` + `src/components/molecules/ProjectEvidence.astro` (0 B client JS, CSS-token-only SVG): renders owned responsive WebP/SVG for the 5 served-image projects (preserving `sudoku-premium.png` as unserved per `ASSETS.md` §15.2) and a data-derived build-timeline + domain-to-skills topology SVG plate for the remaining 17 projects, plus `flagship_figure` when present (never invented).
+- [x] M15.3 Implemented lossless `parseProjectHighlights()` splitting only where source text has explicit labelled parts (TreeMake inline labels, Smart Laundry / Student Retention / Chicken Coop numbered `Key Features`/`Key Contributions` + `Components Used`, Retro Game semicolon `Key highlights:`); kept plain prose verbatim at `max-w-[65ch]`.
+- [x] M15.4 Applied Archivo display hierarchy (`--text-h1` / `--text-title`, `--tracking-display`, non-shouting category labels) and wide `.text-numeral` (`font-stretch: 125%`, weight 300) on `CaseStudyArticle` metrics; verified no-JS, reduced motion, 10/10 `projects-detail.spec.ts`, 32/32 `work.spec.ts`, and `gate:full` (1,150/1,150).

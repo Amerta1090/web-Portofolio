@@ -1971,3 +1971,30 @@ re-run (MOTION-28 M28.3).
 - MotionScore: `motionscore: command not found` (blocker remains for MOTION-09).
 
 **Commit:** `motion: MOTION-13 ambient decoration audit & reduced-motion cleanup`.
+
+
+---
+
+## 2026-12-03 — MOTION-15 Evidence-first project detail pages
+
+**Baseline measurement (M15.1, VERIFIED).**
+Probed all 22 `/work/<slug>` routes at `1440×900` and `375×812` against the MOTION-13 `dist/`:
+- Above-the-fold evidence: **2 / 22** at 1440 and **2 / 22** at 375 (only `ai-quranic-tafsir` and `red-devil-dynamics` via their 4-metric card; all 20 `ProjectArticle` pages showed title + date + uppercase category chip + an 830 px text box).
+- Prose wider than reading measure (`> 680 px`): **20 / 22** at 1440 (`maxPWidth = 830 px` on all 20 `ProjectArticle` routes; `596 px` on the 2 `CaseStudyArticle` routes).
+
+**Implementation (M15.2–M15.4).**
+- Added pure derivation module `src/lib/project-detail.ts` + 11 unit tests (`src/lib/project-detail.test.ts`):
+  - `parseProjectPeriod` + `buildProjectEvidence`: maps all 22 `period` ranges deterministically onto the portfolio span (`Dec 2023 – Jun 2026`), selects owned served visual assets (SVG or raster with responsive WebP variants — 5 projects; keeps 1.85 MB `sudoku-premium.png` unserved per `ASSETS.md` §15.2), and passes `flagship_figure` verbatim with zero invented metrics.
+  - `parseProjectHighlights`: splits structured highlights only where explicit labelled parts exist in source text (TreeMake inline labels, Smart Laundry / Student Retention / Chicken Coop numbered `Key Features` / `Key Contributions` + `Components Used`, Retro Game semicolon `Key highlights:`); keeps the other 15 plain-prose descriptions verbatim; unit test proves lossless word preservation across all 22 projects.
+- Added zero-JS `src/components/molecules/ProjectEvidence.astro` using CSS custom properties from `src/styles/theme.css` (lime-free data triad `--color-data-*`). Renders `<picture>` + responsive WebP/SVG for served-image projects, and a compact inline SVG build-timeline + domain-to-skills topology plate for the 17 projects without a served image.
+- Updated `src/components/templates/ProjectArticle.astro` and `src/components/templates/CaseStudyArticle.astro`: placed `<ProjectEvidence>` immediately above the fold, constrained all prose to `max-w-[65ch]`, applied MOTION-12 + MOTION-25 Archivo display hierarchy (`--text-h1` / `--text-title`, `--tracking-display`, non-shouting category labels) and wide `.text-numeral` on `CaseStudyArticle` metrics, and cleaned up unused `headings` in `CaseStudyArticle.astro` (−1 Astro check warning).
+- Extended `e2e/projects-detail.spec.ts` (+5 tests: 22/22 above-the-fold evidence + `≤ 65ch` measure + 0 overflow at 1440 and 375, structured vs prose highlights, display hierarchy + wide numerals, no-JS + reduced motion).
+
+**Verified (VERIFIED).**
+- After probe: evidence above fold **22 / 22** @1440 (`190–393 px` visible) and **22 / 22** @375 (`94–328 px` visible); wide text boxes **0 / 22** (`maxPWidth = 596 px`); overflow **0 / 22**; visual screenshots inspected (`ijo-plis`, `treemake`, `ai-quranic-tafsir`).
+- `gate:full`: **1,150 / 1,150** unit tests (103 files; `projects-detail.dead-control.test.ts` 5/5), `check:types` **89 errors / 64 warnings** (baseline updated, −1 warning).
+- Build **72 pages**, `check:links` **1,537 same-site links across 73 pages, 0 broken**.
+- `measure:routes`: `/` **150.4 / 171.1 / 30.3 KB** (0 B delta); `/work/ai-quranic-tafsir` **148.3 / 152.0 / 18.6 KB** (+0.3 KB HTML, 0 B JS delta); `/lab` **176.7 / 264.1 / 19.5 KB** (0 B delta).
+- E2E (`--workers=1`): `projects-detail` **10 / 10**, `work` **32 / 32**.
+
+**Commit:** `motion: MOTION-15 evidence-first project detail pages`.

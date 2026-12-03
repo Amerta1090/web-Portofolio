@@ -1,12 +1,17 @@
 ---
 /**
  * Project page body for a project without a case study (MOTION-18: one route,
- * `/work/[slug]`, for every project). Rendered by `src/pages/work/[slug].astro`.
+ * `/work/[slug]`, for every project; MOTION-15: evidence-first layout, 65ch
+ * reading measure, structured highlights where source text has labelled parts,
+ * MOTION-12 + MOTION-25 display type hierarchy). Rendered by `src/pages/work/[slug].astro`.
  */
 import { Tag } from "../../components/atoms/Tag.tsx";
+import ProjectEvidence from "../../components/molecules/ProjectEvidence.astro";
 import TechExplorer from "../../islands/TechExplorer";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getProjects } from "../../lib/data";
 import { fetchReadme } from "../../lib/github";
+import { buildProjectEvidence, parseProjectHighlights } from "../../lib/project-detail";
 import { ROUTES } from "../../lib/routes";
 import type { Project } from "../../types/projects";
 
@@ -23,6 +28,10 @@ interface Props {
 }
 
 const { project, slug, prev: prevProject, next: nextProject } = Astro.props;
+
+const allProjects = getProjects();
+const evidence = buildProjectEvidence(project, allProjects);
+const highlights = parseProjectHighlights(project.description);
 
 const githubLink = project.links?.find((l) => l.label.includes("GitHub"));
 let readme: { content: string; fetched_at: string } | null = null;
@@ -47,9 +56,9 @@ function extractReadmeSection(content: string, heading: string): string | null {
 ---
 
 <BaseLayout title={`${project.title} — Abdul Majid Ridwan Tyastonoatmaja`} description={project.description.slice(0, 160)} canonicalUrl={`https://portfolio.abdulmajidr708.workers.dev/work/${slug}`} ogSlug={`work/${slug}`}>
-  <div class="py-12 md:py-24">
+  <div class="py-8 md:py-16">
     <div class="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-      <div class="mb-8">
+      <div class="mb-6">
         <a href={ROUTES.work} class="text-sm text-text-secondary hover:text-accent transition-colors">&larr; Back to Work</a>
       </div>
 
@@ -57,6 +66,7 @@ function extractReadmeSection(content: string, heading: string): string | null {
         <nav class="lg:w-48 shrink-0 hidden lg:block" aria-label="Project sections">
           <div class="lg:sticky lg:top-24 space-y-1">
             <a href="#overview" class="block px-3 py-2 text-sm text-text-secondary hover:text-accent hover:bg-bg-tertiary rounded-lg transition-all">Overview</a>
+            <a href="#evidence" class="block px-3 py-2 text-sm text-text-secondary hover:text-accent hover:bg-bg-tertiary rounded-lg transition-all">Evidence</a>
             <a href="#highlights" class="block px-3 py-2 text-sm text-text-secondary hover:text-accent hover:bg-bg-tertiary rounded-lg transition-all">Highlights</a>
             <a href="#technologies" class="block px-3 py-2 text-sm text-text-secondary hover:text-accent hover:bg-bg-tertiary rounded-lg transition-all">Technologies</a>
             {/* Only when the Links section renders — a jump to a missing id is a dead control (found by check:links). */}
@@ -66,25 +76,87 @@ function extractReadmeSection(content: string, heading: string): string | null {
           </div>
         </nav>
 
-        <article class="flex-1 min-w-0">
-          <header id="overview" class="mb-8">
-            <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
-              <div>
-                <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-text-primary leading-tight">{project.title}</h1>
-                {project.association && <p class="text-text-secondary mt-2">{project.association}</p>}
-                <p class="text-sm text-text-secondary mt-1">{project.period}</p>
-              </div>
+        <article class="flex-1 min-w-0 max-w-[65ch]">
+          <header id="overview" class="mb-6">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3 text-sm text-text-secondary">
               {project.category && (
-                <span class="inline-flex items-center px-3 py-1 text-sm bg-accent-muted/20 text-accent rounded-full font-medium shrink-0">{project.category.toUpperCase()}</span>
+                <span class="inline-flex items-center px-3 py-0.5 text-xs bg-accent-muted/20 text-accent rounded-full font-medium shrink-0">
+                  {evidence.categoryLabel}
+                </span>
+              )}
+              <span>{project.period}</span>
+              {project.association && (
+                <>
+                  <span class="text-border" aria-hidden="true">|</span>
+                  <span>{project.association}</span>
+                </>
               )}
             </div>
+            <h1
+              class="font-display font-bold text-text-primary"
+              style="font-size: var(--text-h1); line-height: 1.08; letter-spacing: var(--tracking-display); text-wrap: balance;"
+            >
+              {project.title}
+            </h1>
           </header>
+
+          <ProjectEvidence evidence={evidence} />
 
           <section id="highlights" class="mb-10">
             <h2 class="text-xl font-semibold text-text-primary mb-4">Highlights</h2>
-            <div class="bg-bg-secondary border border-border rounded-xl p-6 md:p-8">
-              <p class="text-text-primary leading-relaxed text-lg">{project.description}</p>
-            </div>
+            {highlights.structured ? (
+              <div class="space-y-5" data-highlights-structured="true">
+                {highlights.lead && (
+                  <p class="text-text-primary leading-relaxed text-base md:text-[1.0625rem]">
+                    {highlights.lead}
+                  </p>
+                )}
+
+                {highlights.sectionLabel && (
+                  <p class="section-label text-text-secondary">{highlights.sectionLabel}</p>
+                )}
+
+                {highlights.items.some((item) => item.label) ? (
+                  <dl class="space-y-4 border-l-2 border-border pl-4">
+                    {highlights.items.map((item) => (
+                      <div>
+                        {item.label && (
+                          <dt class="text-sm font-semibold text-text-primary mb-1">{item.label}</dt>
+                        )}
+                        <dd class="text-text-secondary leading-relaxed text-base">{item.body}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <ul class="space-y-2 border-l-2 border-border pl-5 list-disc text-text-secondary leading-relaxed text-base">
+                    {highlights.items.map((item) => (
+                      <li>{item.body}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {highlights.trailingLabelled && (
+                  <div class="pt-2 border-t border-border">
+                    <p class="text-sm font-semibold text-text-primary mb-1">
+                      {highlights.trailingLabelled.label}
+                    </p>
+                    <p class="text-text-secondary leading-relaxed text-sm">
+                      {highlights.trailingLabelled.body}
+                    </p>
+                  </div>
+                )}
+
+                {highlights.closing && (
+                  <p class="text-text-secondary leading-relaxed text-base">{highlights.closing}</p>
+                )}
+              </div>
+            ) : (
+              <div data-highlights-structured="false">
+                <p class="text-text-primary leading-relaxed text-base md:text-[1.0625rem]">
+                  {highlights.lead}
+                </p>
+              </div>
+            )}
           </section>
 
           <section id="technologies" class="mb-10">

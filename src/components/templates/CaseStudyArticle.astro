@@ -4,9 +4,12 @@
  * `/work/[slug]`, for every project). Rendered by `src/pages/work/[slug].astro`.
  */
 import { type CollectionEntry, render } from "astro:content";
+import ProjectEvidence from "../../components/molecules/ProjectEvidence.astro";
 import CaseStudyReactor from "../../islands/CaseStudyReactor";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { buildStageViews, processStagesOf } from "../../lib/creative/case-study-reactor";
+import { getProjects } from "../../lib/data";
+import { buildProjectEvidence } from "../../lib/project-detail";
 import { ROUTES } from "../../lib/routes";
 import type { Project } from "../../types/projects";
 
@@ -24,8 +27,9 @@ interface Props {
 }
 
 const { entry, project, slug, prev: prevEntry, next: nextEntry } = Astro.props;
-const { Content, headings } = await render(entry);
+const { Content } = await render(entry);
 const { title, summary, role, stack, period, category, metrics } = entry.data;
+const evidence = buildProjectEvidence(project, getProjects());
 
 // Optional Case Study Reactor content model: an ordered build narrative that
 // stays complete as plain content. Absent stages mean this page renders exactly
@@ -39,9 +43,9 @@ const stageViews = buildStageViews(processStagesOf(entry.data) ?? []);
   canonicalUrl={`https://portfolio.abdulmajidr708.workers.dev/work/${slug}`}
   ogSlug={`work/${slug}`}
 >
-  <div class="py-12 md:py-24">
+  <div class="py-8 md:py-16">
     <div class="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-      <div class="mb-8">
+      <div class="mb-6">
         <a href={ROUTES.work} class="text-sm text-text-secondary hover:text-accent transition-colors">&larr; Back to Work</a>
       </div>
 
@@ -49,7 +53,7 @@ const stageViews = buildStageViews(processStagesOf(entry.data) ?? []);
           the same axis). The page is only as wide as the widest block: the
           Case Study Reactor needs room for a sticky stage beside the list. */}
       <article class="mx-auto w-full max-w-[62rem]">
-        <header class="work-measure mb-12">
+        <header class="work-measure mb-8">
           {/* The pill keeps the category because the category is data; it stops
               shouting it (`toUpperCase`) because shouting is the costume, and it
               stops reading as an eyebrow by carrying the value rather than a
@@ -58,11 +62,11 @@ const stageViews = buildStageViews(processStagesOf(entry.data) ?? []);
             <span class="inline-flex items-center px-3 py-1 mb-4 text-xs font-medium bg-accent-muted/20 text-accent rounded-full">{category}</span>
           )}
 
-          <h1 class="font-display text-text-primary leading-tight mb-4" style="font-size: var(--text-title); line-height: 1; letter-spacing: var(--tracking-display);">
+          <h1 class="font-display font-bold text-text-primary leading-tight mb-4" style="font-size: var(--text-title); line-height: 1; letter-spacing: var(--tracking-display);">
             {title}
           </h1>
 
-          <p class="text-lg text-text-secondary leading-relaxed mb-6">{summary}</p>
+          <p class="text-lg text-text-secondary leading-relaxed mb-5">{summary}</p>
 
           <div class="flex flex-wrap items-center gap-4 text-sm text-text-secondary">
             <span class="inline-flex items-center gap-1.5">
@@ -75,15 +79,19 @@ const stageViews = buildStageViews(processStagesOf(entry.data) ?? []);
         </header>
 
         {metrics && metrics.length > 0 && (
-          <div class="work-measure grid grid-cols-2 md:grid-cols-4 gap-6 mb-12 p-6 bg-bg-secondary border border-border rounded-xl">
+          <div class="work-measure grid grid-cols-2 md:grid-cols-4 gap-6 mb-8 p-6 bg-bg-secondary border border-border rounded-xl" data-case-study-metrics>
             {metrics.map((m) => (
               <div class="text-center">
-                <div class="text-2xl md:text-3xl font-bold text-brand mb-1">{m.value}</div>
+                <div class="text-numeral text-2xl md:text-3xl text-brand mb-1">{m.value}</div>
                 <div class="text-xs text-text-secondary uppercase tracking-wide">{m.label}</div>
               </div>
             ))}
           </div>
         )}
+
+        <div class="work-measure">
+          <ProjectEvidence evidence={evidence} hideHeadlineFigure />
+        </div>
 
         {stack && stack.length > 0 && (
           <div class="work-measure mb-12">
