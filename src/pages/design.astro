@@ -1,0 +1,726 @@
+---
+/**
+ * `/design` — Living design notes & colophon (MOTION-22).
+ *
+ * Every specimen value on this page is derived at build time from the shipped
+ * stylesheets (`src/styles/theme.css`, `src/styles/global.css`), motion config
+ * (`src/lib/motion.ts`), budget script (`scripts/check-performance-budget.mjs`),
+ * and `public/` asset directories via `buildDesignSpec()`. Zero client islands.
+ */
+import Container from "../components/atoms/Container.astro";
+import Section from "../components/molecules/Section.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../lib/constants";
+import { type ColorSwatch, buildDesignSpec, formatKb } from "../lib/design-tokens";
+import { ROUTES } from "../lib/routes";
+
+const spec = buildDesignSpec();
+
+const fastDur = spec.motion.cssDurations.find((d) => d.token === "--dur-fast");
+const baseDur = spec.motion.cssDurations.find((d) => d.token === "--dur-base");
+const slowDur = spec.motion.cssDurations.find((d) => d.token === "--dur-slow");
+const darkBrand = spec.palette.dark.find((c) => c.token === "--color-brand");
+const lightBrand = spec.palette.light.find((c) => c.token === "--color-brand");
+const darkSurface = spec.palette.dark.find((c) => c.token === "--color-surface-primary");
+const lightSurface = spec.palette.light.find((c) => c.token === "--color-surface-primary");
+const largestType = spec.typography.scale[0];
+const smallestType = spec.typography.scale[spec.typography.scale.length - 1];
+
+const principles = [
+  {
+    id: "chunking",
+    name: "Chunking",
+    where: "Header navigation, /about capability stages, /work detail highlights",
+    href: ROUTES.about,
+    linkLabel: "See capability stages on /about",
+    body: `Human working memory holds roughly four to five groups at a glance. Top-level navigation stays capped at ${spec.budget.navItemCount} canonical routes with ${spec.budget.retiredRedirectCount} retired URLs redirected cleanly. On /about, ${spec.budget.skillCount} individual skills are chunked into ${spec.budget.stageCount} end-to-end engineering stages rather than a flat tag cloud, and every /work/<slug> detail page breaks dense project notes into scannable, labelled highlights.`,
+  },
+  {
+    id: "hierarchy",
+    name: "Visual hierarchy",
+    where: "Single-family Archivo scale across /, /work/<slug>, and /data",
+    href: ROUTES.work,
+    linkLabel: "Inspect hierarchy on /work",
+    body: `One typeface family (${spec.typography.fontFaces[0]?.family ?? "Archivo"}, ${formatKb(spec.typography.totalFontBytes)} total across ${spec.typography.fontFaces.length} WOFF2 files) carries the entire site. Size, weight, and width do the sorting: ${spec.typography.scale.length} fluid clamp() steps run from ${smallestType?.minPx}px up to ${largestType?.maxPx}px, case-study headings cap at --text-title so multi-word titles stay within two lines, and the wide .text-numeral face is reserved for metrics meant to be weighed rather than read.`,
+  },
+  {
+    id: "color-allocation",
+    name: "60 / 30 / 10 colour allocation",
+    where: "Dark room (.dark) and Paper (.light) palettes in src/styles/theme.css",
+    href: "#palette",
+    linkLabel: "Inspect computed OKLCH swatches",
+    body: `Roughly sixty percent of every viewport is quiet ground (${darkSurface?.hex} soot in dark mode, ${lightSurface?.hex} paper in light mode), thirty percent is raised surfaces and secondary ink that build structure, and under ten percent is the single action colour (${darkBrand?.hex} lime at ${darkBrand?.contrastRatio}:1 on dark; ${lightBrand?.hex} olive at ${lightBrand?.contrastRatio}:1 on light). Data charts live in a separate lime-free OKLCH triad so evidence never competes with interactive controls.`,
+  },
+  {
+    id: "von-restorff",
+    name: "Von Restorff (isolation effect)",
+    where: "Action hue discipline and Signal Loom (/#systems-in-motion)",
+    href: "/#systems-in-motion",
+    linkLabel: "See Signal Loom on /",
+    body: `An element stands out only when its neighbours stay quiet. Every editorial chapter suppresses decorative chrome so two intentional signals carry weight: --color-brand appears strictly on actionable controls, and the Signal Loom capability map on the homepage isolates one project-to-capability thread in full contrast while dimming unrelated paths.`,
+  },
+  {
+    id: "doherty",
+    name: "Doherty threshold",
+    where: "CSS duration tokens, static-first rendering, and JS payload budget",
+    href: "#budget",
+    linkLabel: "Inspect performance budget",
+    body: `Interactions feel immediate when feedback arrives well inside human perceptual latency. Micro-interactions run at ${fastDur?.value} (--dur-fast) and state transitions at ${baseDur?.value} (--dur-base) on compositor-only properties (transform and opacity). Pages ship static HTML first, defer interactive islands, enforce a ${formatKb(spec.budget.bundleJsGzipBytes)} gzipped JS ceiling, and disable animations cleanly under prefers-reduced-motion.`,
+  },
+] as const;
+
+const paletteGroups: { key: "dark" | "light"; title: string; subtitle: string; swatches: ColorSwatch[] }[] = [
+  {
+    key: "dark",
+    title: "Dark theme (.dark)",
+    subtitle: "Soot ground, off-white ink, lime action, lime-free OKLCH data triad.",
+    swatches: spec.palette.dark,
+  },
+  {
+    key: "light",
+    title: "Light theme (:root, .light)",
+    subtitle: "Warm paper ground, soot ink, deep-olive action — tuned independently, not inverted.",
+    swatches: spec.palette.light,
+  },
+];
+
+function bezierSvgPath([x1, y1, x2, y2]: [number, number, number, number]): string {
+  const pad = 16;
+  const size = 100;
+  const x = (v: number) => (pad + v * size).toFixed(1);
+  const y = (v: number) => (pad + (1 - v) * size).toFixed(1);
+  return `M ${x(0)} ${y(0)} C ${x(x1)} ${y(y1)}, ${x(x2)} ${y(y2)}, ${x(1)} ${y(1)}`;
+}
+
+function bezierCoord(v: number, axis: "x" | "y"): string {
+  const pad = 16;
+  const size = 100;
+  return (axis === "x" ? pad + v * size : pad + (1 - v) * size).toFixed(1);
+}
+
+const interactiveDurations = spec.motion.cssDurations.filter((d) => d.token !== "--dur-loop");
+---
+
+<BaseLayout
+  title={`Design Notes — ${SITE.title}`}
+  description="Living design specification and colophon generated at build time from the real CSS tokens, OKLCH palette, type scale, motion curves, asset families, and performance budget."
+  canonicalUrl={`${SITE.url}${ROUTES.design}`}
+  ogSlug="design"
+>
+  <div class="pt-24">
+    <Container size="xl">
+      <header class="max-w-3xl">
+        <p class="section-label text-text-secondary mb-3">Colophon &amp; living specification</p>
+        <h1 class="text-display font-display text-text-primary">Design notes</h1>
+        <p class="text-lg text-text-secondary mt-5 leading-relaxed">
+          Every colour, contrast ratio, type step, spacing measure, motion curve, and asset count
+          below is read from the repository&rsquo;s real stylesheets and configuration at build
+          time. If a token changes in source, this page updates with it &mdash; and the unit guard
+          fails if the two ever drift.
+        </p>
+        <nav class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="On this page">
+          <a class="text-brand hover:underline" href="#principles">Principles</a>
+          <a class="text-brand hover:underline" href="#palette">Palette &amp; contrast</a>
+          <a class="text-brand hover:underline" href="#type">Type scale</a>
+          <a class="text-brand hover:underline" href="#spacing">Spacing &amp; grid</a>
+          <a class="text-brand hover:underline" href="#motion">Motion curves</a>
+          <a class="text-brand hover:underline" href="#assets">Asset families</a>
+          <a class="text-brand hover:underline" href="#budget">Budget</a>
+        </nav>
+      </header>
+
+      <dl class="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-y border-border py-8 sm:grid-cols-4">
+        <div>
+          <dd class="text-numeral text-h2 text-text-primary">{spec.palette.dark.length}</dd>
+          <dt class="section-label text-text-secondary mt-2">Tokens per theme</dt>
+        </div>
+        <div>
+          <dd class="text-numeral text-h2 text-text-primary">{spec.typography.scale.length}</dd>
+          <dt class="section-label text-text-secondary mt-2">Fluid type steps</dt>
+        </div>
+        <div>
+          <dd class="text-numeral text-h2 text-text-primary">{formatKb(spec.typography.totalFontBytes)}</dd>
+          <dt class="section-label text-text-secondary mt-2">Total webfont payload</dt>
+        </div>
+        <div>
+          <dd class="text-numeral text-h2 text-text-primary">{formatKb(spec.budget.bundleJsGzipBytes)}</dd>
+          <dt class="section-label text-text-secondary mt-2">JS gzip budget</dt>
+        </div>
+      </dl>
+    </Container>
+  </div>
+
+  <!-- 1. Applied design theory -->
+  <Section
+    id="principles"
+    title="Applied design theory"
+    subtitle="Five principles and the exact surfaces where each one governs the build"
+    ariaLabel="Applied design theory"
+  >
+    <Container size="xl">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {
+          principles.map((p) => (
+            <article class="rounded-lg border border-border bg-surface-secondary/50 p-6 card-material">
+              <p class="section-label text-text-secondary">{p.where}</p>
+              <h3 class="text-h3 text-text-primary mt-2">{p.name}</h3>
+              <p class="text-sm text-text-secondary leading-relaxed mt-3 max-w-[65ch]">
+                {p.body}
+              </p>
+              <p class="mt-4 text-sm">
+                <a href={p.href} class="text-brand hover:underline">
+                  {p.linkLabel} &rarr;
+                </a>
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </Container>
+  </Section>
+
+  <!-- 2. OKLCH palette with build-time contrast -->
+  <Section
+    id="palette"
+    title="Colour palette &amp; contrast"
+    subtitle="Parsed from src/styles/theme.css with OKLCH coordinates and WCAG 2.1 contrast computed at build time"
+    variant="alt"
+    ariaLabel="Colour palette and contrast"
+  >
+    <Container size="xl">
+      <div class="space-y-12">
+        {
+          paletteGroups.map((group) => (
+            <div data-palette-theme={group.key}>
+              <div class="mb-5">
+                <h3 class="text-h3 text-text-primary">{group.title}</h3>
+                <p class="text-sm text-text-secondary mt-1">{group.subtitle}</p>
+              </div>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {group.swatches.map((swatch) => (
+                  <div
+                    class="rounded-lg border border-border bg-surface-primary p-4 flex flex-col gap-3"
+                    data-token={swatch.token}
+                    data-hex={swatch.hex}
+                  >
+                    <div class="flex items-center gap-3">
+                      <span
+                        class="h-11 w-11 shrink-0 rounded-md border border-border-strong"
+                        style={`background-color: ${swatch.hex}`}
+                        aria-hidden="true"
+                      />
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-text-primary truncate">{swatch.label}</p>
+                        <code class="text-xs text-text-secondary block truncate">{swatch.token}</code>
+                      </div>
+                    </div>
+                    <dl class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs border-t border-border pt-3">
+                      <div>
+                        <dt class="text-text-secondary">Hex / RGB</dt>
+                        <dd class="font-mono text-text-primary">
+                          {swatch.hex} &middot; {swatch.rgb}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="text-text-secondary">Contrast vs {swatch.contrastAgainst.replace("--color-", "")}</dt>
+                        <dd class="font-mono text-text-primary">
+                          {swatch.contrastRatio.toFixed(2)}:1{" "}
+                          <span class="ml-1 inline-block rounded border border-border px-1.5 py-0.5 text-[11px] font-sans text-text-secondary">
+                            {swatch.wcag}
+                          </span>
+                        </dd>
+                      </div>
+                      <div class="col-span-2">
+                        <dt class="text-text-secondary">OKLCH</dt>
+                        <dd class="font-mono text-text-primary">{swatch.oklch.formatted}</dd>
+                      </div>
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </Container>
+  </Section>
+
+  <!-- 3. Type scale & fonts -->
+  <Section
+    id="type"
+    title="Type scale &amp; fonts"
+    subtitle="Parsed from src/styles/global.css — one self-hosted family with fluid clamp() steps and computed ratios"
+    ariaLabel="Type scale and fonts"
+  >
+    <Container size="xl">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 mb-10">
+        {
+          spec.typography.fontFaces.map((face) => (
+            <div class="rounded-lg border border-border bg-surface-secondary/50 p-5">
+              <p class="section-label text-text-secondary">{face.family}</p>
+              <code class="text-xs text-text-primary block mt-1 break-all">{face.src}</code>
+              <dl class="mt-4 grid grid-cols-3 gap-3 text-xs border-t border-border pt-3">
+                <div>
+                  <dt class="text-text-secondary">Weight</dt>
+                  <dd class="font-mono text-text-primary mt-0.5">{face.weight}</dd>
+                </div>
+                <div>
+                  <dt class="text-text-secondary">Stretch</dt>
+                  <dd class="font-mono text-text-primary mt-0.5">{face.stretch}</dd>
+                </div>
+                <div>
+                  <dt class="text-text-secondary">Size on disk</dt>
+                  <dd class="font-mono text-text-primary mt-0.5">{formatKb(face.bytes)}</dd>
+                </div>
+              </dl>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="divide-y divide-border border-y border-border">
+        {
+          spec.typography.scale.map((step) => (
+            <div class="py-6 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-baseline" data-type-token={step.token}>
+              <div class="lg:col-span-4 space-y-1">
+                <p class="text-sm font-semibold text-text-primary">{step.label}</p>
+                <code class="text-xs text-text-secondary block">{step.token}</code>
+                <p class="text-xs font-mono text-text-secondary break-all">{step.rawValue}</p>
+                <p class="text-xs font-mono text-text-secondary">
+                  {step.minPx}px &rarr; {step.maxPx}px &middot; {step.ratioToBody}&times; body
+                  {step.stepRatio !== null ? ` · ${step.stepRatio}× prev` : ""}
+                </p>
+              </div>
+              <div class="lg:col-span-8 min-w-0 overflow-x-clip">
+                <p
+                  class={`${step.cssClass} text-text-primary leading-tight`}
+                  style={`font-size: var(${step.token})`}
+                >
+                  {step.sample}
+                </p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <div class="rounded-lg border border-border p-4">
+          <h3 class="section-label text-text-secondary mb-3">Line heights</h3>
+          <dl class="space-y-1.5 text-xs">
+            {
+              spec.typography.leadings.map((item) => (
+                <div class="flex justify-between gap-2">
+                  <dt class="font-mono text-text-secondary">{item.token}</dt>
+                  <dd class="font-mono text-text-primary">{item.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="rounded-lg border border-border p-4">
+          <h3 class="section-label text-text-secondary mb-3">Tracking</h3>
+          <dl class="space-y-1.5 text-xs">
+            {
+              spec.typography.trackings.map((item) => (
+                <div class="flex justify-between gap-2">
+                  <dt class="font-mono text-text-secondary">{item.token}</dt>
+                  <dd class="font-mono text-text-primary">{item.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="rounded-lg border border-border p-4">
+          <h3 class="section-label text-text-secondary mb-3">Weights</h3>
+          <dl class="space-y-1.5 text-xs">
+            {
+              spec.typography.weights.map((item) => (
+                <div class="flex justify-between gap-2">
+                  <dt class="font-mono text-text-secondary">{item.token}</dt>
+                  <dd class="font-mono text-text-primary">{item.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </Container>
+  </Section>
+
+  <!-- 4. Spacing & layout grid -->
+  <Section
+    id="spacing"
+    title="Spacing &amp; layout grid"
+    subtitle={`Derived from src/styles/global.css on a ${spec.spacing.basePx}px base unit`}
+    variant="alt"
+    ariaLabel="Spacing and layout grid"
+  >
+    <Container size="xl">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-2">
+        <div>
+          <h3 class="text-h3 text-text-primary mb-4">Spacing scale</h3>
+          <div class="space-y-3">
+            {
+              spec.spacing.steps.map((step) => (
+                <div
+                  class="flex items-center gap-4 rounded-md border border-border bg-surface-primary px-4 py-3"
+                  data-space-token={step.token}
+                >
+                  <div class="w-28 shrink-0">
+                    <code class="text-xs text-text-primary block">{step.token}</code>
+                    <span class="text-xs font-mono text-text-secondary">
+                      {step.value} ({step.baseMultiple}&times;)
+                    </span>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div
+                      class="h-4 rounded-sm bg-brand/80"
+                      style={`width: var(${step.token}); max-width: 100%;`}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-h3 text-text-primary mb-4">Container &amp; section measures</h3>
+          <dl class="divide-y divide-border rounded-lg border border-border bg-surface-primary">
+            {
+              spec.spacing.layouts.map((item) => (
+                <div class="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                  <div>
+                    <dt class="text-text-primary font-medium">{item.label}</dt>
+                    <code class="text-xs text-text-secondary">{item.token}</code>
+                  </div>
+                  <dd class="font-mono text-text-primary shrink-0">{item.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </Container>
+  </Section>
+
+  <!-- 5. Motion tokens & interactive reduced-motion-aware curves -->
+  <Section
+    id="motion"
+    title="Motion tokens &amp; curves"
+    subtitle="CSS timing tokens from global.css and JS choreography scale from src/lib/motion.ts — zero-JS interactive demo"
+    ariaLabel="Motion tokens and curves"
+  >
+    <Container size="xl">
+      <div class="rounded-lg border border-border bg-surface-secondary/50 p-6 mb-10">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-h3 text-text-primary">Duration comparison</h3>
+            <p class="text-sm text-text-secondary mt-1">
+              Toggle to compare real CSS custom properties side by side. Under{" "}
+              <code>prefers-reduced-motion: reduce</code>, transitions are disabled (instant state).
+            </p>
+          </div>
+        </div>
+
+        <input
+          type="checkbox"
+          id="design-duration-demo"
+          class="sr-only design-duration-toggle"
+        />
+        <label
+          for="design-duration-demo"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border-strong bg-surface-primary px-4 py-2 text-sm font-medium text-text-primary hover:border-brand hover:text-brand transition-colors"
+        >
+          Toggle duration race
+        </label>
+
+        <div class="mt-6 space-y-4">
+          {
+            interactiveDurations.map((dur) => (
+              <div data-duration-token={dur.token}>
+                <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs mb-1.5">
+                  <div>
+                    <code class="text-text-primary font-semibold">{dur.token}</code>
+                    <span class="text-text-secondary ml-2">{dur.purpose}</span>
+                  </div>
+                  <span class="font-mono text-text-primary">{dur.value}</span>
+                </div>
+                <div class="design-motion-track relative h-7 rounded-full border border-border bg-surface-primary overflow-hidden">
+                  <span
+                    class="design-motion-puck design-duration-puck block h-5 w-5 rounded-full bg-brand mt-[3px] ml-1"
+                    style={`transition-duration: var(${dur.token}); transition-timing-function: var(--ease-out);`}
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <h3 class="text-h3 text-text-primary mb-4">Easing curves</h3>
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 mb-10">
+        {
+          spec.motion.cssEasings.map((ease, idx) => {
+            const toggleId = `design-ease-demo-${idx}`;
+            const [x1, y1, x2, y2] = ease.points;
+            return (
+              <div
+                class="rounded-lg border border-border bg-surface-secondary/50 p-5 flex flex-col gap-4"
+                data-easing-token={ease.token}
+              >
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <p class="text-base font-semibold text-text-primary">{ease.label}</p>
+                    <code class="text-xs text-text-secondary block mt-0.5">{ease.token}</code>
+                    <p class="text-xs font-mono text-text-secondary mt-1 break-all">{ease.value}</p>
+                    <p class="text-xs text-text-secondary mt-2">{ease.purpose}</p>
+                  </div>
+                  <svg
+                    viewBox="0 0 132 132"
+                    class="h-24 w-24 shrink-0 rounded border border-border bg-surface-primary"
+                    role="img"
+                    aria-label={`${ease.label} cubic-bezier curve ${ease.value}`}
+                  >
+                    <line
+                      x1="16"
+                      y1="116"
+                      x2="116"
+                      y2="16"
+                      stroke="var(--color-border)"
+                      stroke-width="1"
+                      stroke-dasharray="3 3"
+                    />
+                    <line
+                      x1="16"
+                      y1="116"
+                      x2={bezierCoord(x1, "x")}
+                      y2={bezierCoord(y1, "y")}
+                      stroke="var(--color-border-strong)"
+                      stroke-width="1"
+                    />
+                    <line
+                      x1="116"
+                      y1="16"
+                      x2={bezierCoord(x2, "x")}
+                      y2={bezierCoord(y2, "y")}
+                      stroke="var(--color-border-strong)"
+                      stroke-width="1"
+                    />
+                    <path
+                      d={bezierSvgPath(ease.points)}
+                      fill="none"
+                      stroke="var(--color-brand)"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                    />
+                    <circle cx={bezierCoord(x1, "x")} cy={bezierCoord(y1, "y")} r="3" fill="var(--color-text-primary)" />
+                    <circle cx={bezierCoord(x2, "x")} cy={bezierCoord(y2, "y")} r="3" fill="var(--color-text-primary)" />
+                  </svg>
+                </div>
+
+                <div>
+                  <input type="checkbox" id={toggleId} class="sr-only design-ease-toggle" />
+                  <label
+                    for={toggleId}
+                    class="inline-flex cursor-pointer items-center rounded border border-border-strong bg-surface-primary px-3 py-1.5 text-xs font-medium text-text-primary hover:border-brand hover:text-brand transition-colors"
+                  >
+                    Test {ease.token} ({slowDur?.value})
+                  </label>
+                  <div class="design-motion-track relative mt-3 h-6 rounded-full border border-border bg-surface-primary overflow-hidden">
+                    <span
+                      class="design-motion-puck design-ease-puck block h-4 w-4 rounded-full bg-brand mt-[3px] ml-1"
+                      style={`transition-duration: var(--dur-slow); transition-timing-function: var(${ease.token});`}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        }
+      </div>
+
+      <h3 class="text-h3 text-text-primary mb-4">JS choreography scale (<code>src/lib/motion.ts</code>)</h3>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-lg border border-border p-4">
+          <h4 class="section-label text-text-secondary mb-3">Durations</h4>
+          <dl class="space-y-1.5 text-xs">
+            {
+              spec.motion.jsScale.durations.map((d) => (
+                <div class="flex justify-between">
+                  <dt class="font-mono text-text-secondary">{d.name}</dt>
+                  <dd class="font-mono text-text-primary">{d.ms}ms</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="rounded-lg border border-border p-4">
+          <h4 class="section-label text-text-secondary mb-3">Staggers</h4>
+          <dl class="space-y-1.5 text-xs">
+            {
+              spec.motion.jsScale.staggers.map((s) => (
+                <div class="flex justify-between">
+                  <dt class="font-mono text-text-secondary">{s.name}</dt>
+                  <dd class="font-mono text-text-primary">{s.ms}ms</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="rounded-lg border border-border p-4">
+          <h4 class="section-label text-text-secondary mb-3">Distances</h4>
+          <dl class="space-y-1.5 text-xs">
+            {
+              spec.motion.jsScale.distances.map((d) => (
+                <div class="flex justify-between">
+                  <dt class="font-mono text-text-secondary">{d.name}</dt>
+                  <dd class="font-mono text-text-primary">{d.px}px</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div class="rounded-lg border border-border p-4">
+          <h4 class="section-label text-text-secondary mb-3">Springs</h4>
+          <dl class="space-y-1.5 text-xs">
+            {
+              spec.motion.jsScale.springs.map((s) => (
+                <div class="flex justify-between gap-2">
+                  <dt class="font-mono text-text-secondary truncate">{s.name}</dt>
+                  <dd class="font-mono text-text-primary shrink-0">
+                    k={s.stiffness} d={s.damping}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </Container>
+  </Section>
+
+  <!-- 6. Asset families -->
+  <Section
+    id="assets"
+    title="Asset families"
+    subtitle="Scanned from public/ at build time — evidence first, no decorative stock layer"
+    variant="alt"
+    ariaLabel="Asset families"
+  >
+    <Container size="xl">
+      <div class="overflow-x-auto rounded-lg border border-border bg-surface-primary">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-border bg-surface-secondary/60 text-xs text-text-secondary">
+            <tr>
+              <th class="px-4 py-3 font-medium">Family</th>
+              <th class="px-4 py-3 font-medium">Directory</th>
+              <th class="px-4 py-3 font-medium text-right">Files</th>
+              <th class="px-4 py-3 font-medium text-right">Disk size</th>
+              <th class="px-4 py-3 font-medium">Formats</th>
+              <th class="px-4 py-3 font-medium">Rule</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            {
+              spec.assets.families.map((family) => (
+                <tr>
+                  <td class="px-4 py-3 font-medium text-text-primary whitespace-nowrap">{family.name}</td>
+                  <td class="px-4 py-3 font-mono text-xs text-text-secondary whitespace-nowrap">{family.directory}</td>
+                  <td class="px-4 py-3 font-mono text-right text-text-primary">{family.files}</td>
+                  <td class="px-4 py-3 font-mono text-right text-text-primary">{formatKb(family.bytes)}</td>
+                  <td class="px-4 py-3 font-mono text-xs text-text-secondary whitespace-nowrap">
+                    {family.formats.join(", ")}
+                  </td>
+                  <td class="px-4 py-3 text-xs text-text-secondary max-w-md">{family.rule}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </Container>
+  </Section>
+
+  <!-- 7. Performance budget & IA invariants -->
+  <Section
+    id="budget"
+    title="Performance budget &amp; IA"
+    subtitle="Enforced by scripts/check-performance-budget.mjs, src/lib/routes.ts, and the unit test suite"
+    ariaLabel="Performance budget and information architecture"
+  >
+    <Container size="xl">
+      <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div class="rounded-lg border border-border bg-surface-secondary/50 p-5">
+          <dd class="text-numeral text-h2 text-text-primary">{formatKb(spec.budget.bundleJsGzipBytes)}</dd>
+          <dt class="section-label text-text-secondary mt-2">JS gzip ceiling</dt>
+        </div>
+        <div class="rounded-lg border border-border bg-surface-secondary/50 p-5">
+          <dd class="text-numeral text-h2 text-text-primary">{formatKb(spec.budget.totalFontBytes)}</dd>
+          <dt class="section-label text-text-secondary mt-2">Webfont transfer</dt>
+        </div>
+        <div class="rounded-lg border border-border bg-surface-secondary/50 p-5">
+          <dd class="text-numeral text-h2 text-text-primary">{spec.budget.navItemCount}</dd>
+          <dt class="section-label text-text-secondary mt-2">Top-level nav items</dt>
+        </div>
+        <div class="rounded-lg border border-border bg-surface-secondary/50 p-5">
+          <dd class="text-numeral text-h2 text-text-primary">{spec.budget.canonicalRouteCount}</dd>
+          <dt class="section-label text-text-secondary mt-2">Canonical routes</dt>
+        </div>
+        <div class="rounded-lg border border-border bg-surface-secondary/50 p-5">
+          <dd class="text-numeral text-h2 text-text-primary">{spec.budget.retiredRedirectCount}</dd>
+          <dt class="section-label text-text-secondary mt-2">Retired redirects</dt>
+        </div>
+        <div class="rounded-lg border border-border bg-surface-secondary/50 p-5">
+          <dd class="text-numeral text-h2 text-text-primary">{spec.budget.projectCount}</dd>
+          <dt class="section-label text-text-secondary mt-2">Catalogued projects</dt>
+        </div>
+        <div class="rounded-lg border border-border bg-surface-secondary/50 p-5">
+          <dd class="text-numeral text-h2 text-text-primary">{spec.budget.experimentCount}</dd>
+          <dt class="section-label text-text-secondary mt-2">Lab experiments</dt>
+        </div>
+        <div class="rounded-lg border border-border bg-surface-secondary/50 p-5">
+          <dd class="text-numeral text-h2 text-text-primary">{spec.assets.totalFiles}</dd>
+          <dt class="section-label text-text-secondary mt-2">Tracked asset files</dt>
+        </div>
+      </dl>
+    </Container>
+  </Section>
+</BaseLayout>
+
+<style>
+  .design-motion-puck {
+    transition-property: transform;
+    transform: translateX(0);
+    will-change: transform;
+  }
+
+  .design-duration-toggle:checked ~ div .design-duration-puck {
+    transform: translateX(calc(100cqw - 2rem));
+  }
+
+  .design-ease-toggle:checked ~ .design-motion-track .design-ease-puck {
+    transform: translateX(calc(100cqw - 1.75rem));
+  }
+
+  .design-motion-track {
+    container-type: inline-size;
+  }
+
+  .design-duration-toggle:focus-visible + label,
+  .design-ease-toggle:focus-visible + label {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .design-motion-puck {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>

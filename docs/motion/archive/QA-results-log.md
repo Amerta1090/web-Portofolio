@@ -276,3 +276,21 @@ Two harness defects fixed (reduced-motion hydration remount read as `animationNa
 | `measure:routes` `/lab` | initial **176.7** / reachable **264.1** / html **19.5 KB**; islands **4 (4e/0d)** (0 B delta) |
 | Above-the-fold probe (22/22) | @1440: **22/22** evidence above fold (was 2/22), **0/22** >680px prose (`maxP=596px`, was 20/22), **0/22** overflow · @375: **22/22** evidence above fold (was 2/22), **0/22** overflow |
 | E2E touched (`--workers=1`) | `projects-detail` **10/10** (incl. no-JS + reduced motion) · `work` **32/32** |
+
+
+---
+
+## MOTION-22 — Design notes (colophon) (2026-12-04)
+
+| Gate | Result |
+| --- | --- |
+| `validate-data` | OK — GitHub cache non-degenerate |
+| Unit (`gate:full`) | **1,162 / 1,162** (104 files; +11 `design-tokens.test.ts`) |
+| `check:types` | 89 errors / 64 warnings — identical to `scripts/astro-baseline.json` |
+| Biome, touched files | 0 diagnostics across 6 touched files |
+| Mutation proof | `scripts/mutate.mjs` on `src/pages/design.astro` (`#dafa9c`) → **MUTATION KILLED** |
+| Build | 73 pages (+1 `/design`, +`/og/design.png`) |
+| `check:links` | 1,789 same-site links across 74 pages, 0 broken |
+| `measure:routes` `/` | initial **150.4** / reachable **171.1** / html **30.4 KB**; islands **7 (3e/4d)** |
+| `measure:routes` `/design` | html **22.8 KB gz**; islands **2** (global chrome only, 0 page islands) |
+| E2E touched (`--workers=1`) | `e2e/design.spec.ts` **3/3** (footer nav + live token parity, reduced motion + positive control, 0 overflow @375 & @1440) |

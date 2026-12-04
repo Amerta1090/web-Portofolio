@@ -51,6 +51,10 @@ const pages: Record<string, { title: string; description: string }> = {
     title: "Blog",
     description: `${AUTHOR} — Notes on ML systems, IoT, and engineering practice`,
   },
+  design: {
+    title: "Design Notes",
+    description: `${AUTHOR} — Living colophon generated from real tokens`,
+  },
 };
 
 // One image per `/work/<slug>` page; a case study supplies the copy for the

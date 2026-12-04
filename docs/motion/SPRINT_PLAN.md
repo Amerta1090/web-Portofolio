@@ -12,7 +12,7 @@ Completed sprint sections live in `archive/SPRINT_PLAN-done.md`. Find the active
 
 ## MOTION-09 — Motion QA & budget sweep
 
-**Status:** `PLANNED` (moved after the restructure on 2026-10-31; runs once on the final shape)
+**Status:** `READY` (2026-12-04, after MOTION-22 DONE; runs once on the final shape)
 **Priority:** P2 (before release)
 **Objective:** Prove the whole programme holds together on modest hardware,
 mobile, and assistive settings.
@@ -108,31 +108,6 @@ follow-up sprint is created.
 - [x] M28.3 Home length, payload, scroll listeners recorded as the new baseline; MotionScore `command not found` recorded as blocker for MOTION-13.
 
 **DoD:** touched specs, measurements, docs, commit. Then MOTION-13 `READY`.
-
----
-
-## MOTION-22 — Design notes (colophon)
-
-**Status:** `READY` (2026-12-03, after MOTION-15; added 2026-10-31, `RESEARCH.md` §8)
-**Priority:** P2
-**Objective:** Make the applied design theory visible to developers.
-**Outcome:** A `/design` (or `/colophon`) page generated from the real tokens: grid, type scale with ratios, OKLCH palette with live contrast numbers, motion tokens and rules, asset families, performance budget — a living spec, not a blog post.
-
-**Dependencies:** MOTION-14, MOTION-12, MOTION-21.
-
-**Scope:** new page under `/about` or footer; token readers; no new data source.
-**Exclusions:** no hand-typed numbers (Rule 7): every value read from tokens/config at build time.
-
-**Tasks**
-- [ ] M22.1 Specimens: type scale, colour swatches with contrast computed at build time, spacing grid, motion curves demo (reduced-motion aware).
-- [ ] M22.2 One paragraph per principle naming where it is applied on the site (chunking, hierarchy, 60/30/10, Von Restorff, Doherty).
-- [ ] M22.3 Guard: a test fails if a documented token differs from the stylesheet.
-
-**Acceptance criteria**
-- Rubric N5 = 2.
-- Every number on the page derived (guard green).
-
-**Definition of Done / verification:** unit guard, e2e, build, docs.
 
 ---
 

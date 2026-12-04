@@ -1517,3 +1517,18 @@ repositories are recorded in `STORYBOARD.md` §Concept, not fixed here.
 - [x] M15.2 Built `src/lib/project-detail.ts` + `src/components/molecules/ProjectEvidence.astro` (0 B client JS, CSS-token-only SVG): renders owned responsive WebP/SVG for the 5 served-image projects (preserving `sudoku-premium.png` as unserved per `ASSETS.md` §15.2) and a data-derived build-timeline + domain-to-skills topology SVG plate for the remaining 17 projects, plus `flagship_figure` when present (never invented).
 - [x] M15.3 Implemented lossless `parseProjectHighlights()` splitting only where source text has explicit labelled parts (TreeMake inline labels, Smart Laundry / Student Retention / Chicken Coop numbered `Key Features`/`Key Contributions` + `Components Used`, Retro Game semicolon `Key highlights:`); kept plain prose verbatim at `max-w-[65ch]`.
 - [x] M15.4 Applied Archivo display hierarchy (`--text-h1` / `--text-title`, `--tracking-display`, non-shouting category labels) and wide `.text-numeral` (`font-stretch: 125%`, weight 300) on `CaseStudyArticle` metrics; verified no-JS, reduced motion, 10/10 `projects-detail.spec.ts`, 32/32 `work.spec.ts`, and `gate:full` (1,150/1,150).
+
+
+---
+
+## MOTION-22 — Design notes (colophon)
+
+**Status:** `DONE` (2026-12-04)
+**Priority:** P2
+**Objective:** Make the applied design theory visible to developers.
+**Outcome:** Rubric N5 = 2: a living `/design` page generated at build time from `src/styles/theme.css`, `src/styles/global.css`, `src/lib/motion.ts`, `scripts/check-performance-budget.mjs`, and `public/` asset families, linked from the footer and indexed in `ROUTES` + `/og/design.png`. Zero page islands (0 B page JS); every number derived and guarded by `src/lib/design-tokens.test.ts` (mutation killed).
+
+**Tasks**
+- [x] M22.1 Built `src/lib/design-tokens.ts` + `src/pages/design.astro`: OKLCH + WCAG 2.1 contrast swatches for both `.dark` and `.light` themes, fluid `clamp()` type scale with body/step ratios and disk-measured WOFF2 sizes, spacing scale & layout containers, zero-JS reduced-motion-aware duration race and SVG cubic-bezier easing curve demos, asset families table, and performance budget / IA invariants.
+- [x] M22.2 Wrote one developer-facing paragraph per principle naming where each is applied on the site (Chunking, Visual hierarchy, 60 / 30 / 10 colour allocation, Von Restorff, Doherty threshold) with live derived counts and direct links.
+- [x] M22.3 Added `src/lib/design-tokens.test.ts` (11 tests) verifying exact stylesheet/config parity, WCAG/OKLCH math, zero hardcoded hex/clamp/bezier literals in `design.astro`, zero client islands, and reduced-motion rules; proved with `scripts/mutate.mjs` (`MUTATION KILLED`); added `e2e/design.spec.ts` (3/3 passed).

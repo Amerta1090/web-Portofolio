@@ -28,6 +28,7 @@ export const ROUTES = {
   resume: "/resume",
   resumePdf: "/cv/Abdul-Majid-Ridwan-Tyastonoatmaja-CV.pdf",
   blog: "/blog",
+  design: "/design",
 } as const;
 
 /** Anchors inside the merged pages that retired routes and links land on. */

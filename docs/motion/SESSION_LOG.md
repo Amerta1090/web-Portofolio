@@ -1998,3 +1998,27 @@ Probed all 22 `/work/<slug>` routes at `1440×900` and `375×812` against the MO
 - E2E (`--workers=1`): `projects-detail` **10 / 10**, `work` **32 / 32**.
 
 **Commit:** `motion: MOTION-15 evidence-first project detail pages`.
+
+
+---
+
+## 2026-12-04 — MOTION-22 Design notes (colophon)
+
+**Implementation (M22.1–M22.3).**
+- Added build-time token reader `src/lib/design-tokens.ts` (server-only, resolves repo root via `process.cwd()` so Astro SSG prerender chunks read live source files):
+  - Parses `.dark` and `.light` blocks from `src/styles/theme.css`, computes exact OKLCH `(L%, C, H°)` and WCAG 2.1 contrast ratios + grades (`AAA` / `AA` / `AA Large` / `Decorative`) at build time.
+  - Parses `@font-face` declarations (measuring real `.woff2` bytes from `public/fonts/`), fluid `clamp()` type scale with min/max px and body/step ratios, spacing scale, layout measures, CSS durations, and CSS `cubic-bezier(...)` tuples from `src/styles/global.css`.
+  - Reads JS motion scale (`duration`, `stagger`, `distance`, `springs`) from `src/lib/motion.ts`, JS gzip ceiling from `scripts/check-performance-budget.mjs`, asset family counts/bytes from `public/`, and IA/content counts from `ROUTES`, `NAV_ITEMS`, `FOOTER_LINKS`, `buildSiteFacts()`, and `buildCapabilityArchitecture()`.
+- Created `src/pages/design.astro` (0 page islands, 0 B page JS): living colophon with key derived metrics, 5 applied design theory principles (Chunking, Visual hierarchy, 60 / 30 / 10 colour allocation, Von Restorff, Doherty threshold) naming exact site surfaces, dark & light OKLCH/WCAG swatches, fluid type specimens, spacing & container grid, native CSS checkbox/SVG motion curve demos (reduced-motion aware with `transition: none !important; animation: none !important;`), asset families table, and performance budget / IA summary.
+- Wired `/design` into `src/lib/routes.ts` (`ROUTES.design`), `src/lib/constants.ts` (`FOOTER_LINKS`, preserving `NAV_ITEMS.length === 5`), and `src/pages/og/[...route].ts` (`/og/design.png`).
+- Added `src/lib/design-tokens.test.ts` (11 tests: WCAG/OKLCH math, stylesheet/config parity guard, no hardcoded hex/`clamp()`/`cubic-bezier()` in `design.astro`, 0 client islands, reduced-motion guard, all 5 principles present) and `e2e/design.spec.ts` (3 tests: footer nav + live token parity, `prefers-reduced-motion: reduce` with positive control, 0 horizontal overflow at 375px & 1440px).
+
+**Verified (VERIFIED).**
+- `gate:full`: **1,162 / 1,162** unit tests (104 files; +11 `design-tokens.test.ts`), `check:types` **89 errors / 64 warnings** (identical to baseline).
+- Biome on touched files: **0 errors** (6/6 clean).
+- Mutation proof: `bun scripts/mutate.mjs` injecting `#dafa9c` into `src/pages/design.astro` → **MUTATION KILLED** (restored, sha256 verified).
+- Build **73 pages** (+1 `/design`, +`/og/design.png`), `check:links` **1,789 same-site links across 74 pages, 0 broken**.
+- `measure:routes`: `/` **150.4 / 171.1 / 30.4 KB** (7 islands); `/work/ai-quranic-tafsir` **148.3 / 152.1 / 18.7 KB** (3 islands); `/lab` **176.8 / 264.1 / 19.5 KB** (4 islands); `/design` **22.8 KB HTML gz**, 2 global chrome islands (0 page islands).
+- E2E (`--workers=1`): `e2e/design.spec.ts` **3 / 3 passed**.
+
+**Commit:** `motion: MOTION-22 living design notes colophon at /design`.

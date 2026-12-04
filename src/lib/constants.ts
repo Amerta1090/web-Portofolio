@@ -26,4 +26,5 @@ export const FOOTER_LINKS = [
   { label: "Home", href: "/" },
   { label: "Blog", href: "/blog" },
   { label: "Resume", href: "/resume" },
+  { label: "Design", href: "/design" },
 ] as const;
