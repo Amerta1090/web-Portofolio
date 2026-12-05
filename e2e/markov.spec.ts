@@ -47,7 +47,7 @@ test.describe("Markov Text Generator", () => {
     const modal = page.locator("[data-modal-content]");
     const slider = modal.locator('input[type="range"]');
     await expect(slider).toBeVisible();
-    await slider.fill("60");
-    await expect(slider).toHaveValue("60");
+    await slider.fill("35");
+    await expect(slider).toHaveValue("35");
   });
 });

@@ -57,10 +57,12 @@ jobs:
       - run: bun run check:links
       - name: Measure route payload
         run: |
+          OUT="$(bun run measure:routes)"
+          echo "$OUT"
           {
             echo "### Route Payload (gzip)"
             echo '```'
-            bun run measure:routes
+            echo "$OUT"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
