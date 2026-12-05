@@ -294,3 +294,30 @@ Two harness defects fixed (reduced-motion hydration remount read as `animationNa
 | `measure:routes` `/` | initial **150.4** / reachable **171.1** / html **30.4 KB**; islands **7 (3e/4d)** |
 | `measure:routes` `/design` | html **22.8 KB gz**; islands **2** (global chrome only, 0 page islands) |
 | E2E touched (`--workers=1`) | `e2e/design.spec.ts` **3/3** (footer nav + live token parity, reduced motion + positive control, 0 overflow @375 & @1440) |
+
+
+---
+
+## MOTION-09 — Motion QA & budget sweep (2026-12-05)
+
+| Gate | Result |
+| --- | --- |
+| `validate-data` | OK — GitHub cache non-degenerate |
+| Unit (`gate:full`) | **1,162 / 1,162** (104 files; `scroll-animations.guard.test.ts` 23/23) |
+| `check:types` | 89 errors / 64 warnings — identical to `scripts/astro-baseline.json` |
+| Biome, touched TS/TSX files | 0 diagnostics across 3 touched files |
+| Build | 73 pages |
+| `check:links` | 1,789 same-site links across 74 pages, 0 broken |
+| `measure:routes` `/` | initial **150.4** / reachable **171.1** / html **30.4 KB**; islands **7 (3e/4d)** (0 B delta) |
+| `measure:routes` `/work/ai-quranic-tafsir` | initial **148.3** / reachable **152.1** / html **18.7 KB**; islands **3 (2e/1d)** |
+| `measure:routes` `/lab` | initial **176.8** / reachable **264.1** / html **19.5 KB**; islands **4 (4e/0d)** |
+| `measure:routes` `/data` | initial **154.0** / reachable **496.9** / html **56.5 KB**; islands **8 (3e/5d)** |
+| `measure:routes` `/design` | initial **148.3** / reachable **148.3** / html **22.8 KB**; islands **2 (2e/0d)** |
+| `measure:routes` `/about` | initial **148.3** / reachable **195.0** / html **25.8 KB**; islands **3 (2e/1d)** |
+| `measure:runtime` `/` | `idleFpsAtTop` **0** · `rafCalls` **8 / 9** · scroll **7 / 8** · `rectReads` **0 / 63** |
+| `measure:runtime` `/work/ai-quranic-tafsir` | `idleFpsAtTop` **0** · `rafCalls` **15 / 15** · scroll **3 / 4** · `rectReads` **0 / 0** |
+| `measure:runtime` `/lab` | `idleFpsAtTop` **10** · `rafCalls` **5 / 68** · scroll **4 / 5** · `rectReads` **0 / 0** |
+| `measure:runtime` `/design` | `idleFpsAtTop` **0** · `rafCalls` **12 / 12** · scroll **3 / 3** · `rectReads` **0 / 0** |
+| `measure:runtime` `/data` | `idleFpsAtTop` **74** (non-gated) · `rafCalls` **38 / 438** · scroll **6 / 11** · `rectReads` **0 / 3** |
+| MotionScore `/` | **S-tier (87/100)** — Desktop S (GPU A 127 MB @2x) · Mobile S (GPU B 275 MB @3x) · **0 D/F findings** |
+| E2E full (`--workers=1`) | **336 / 336 runnable passed**, 1 skipped (`prefers-reduced-data` Chromium limitation) |

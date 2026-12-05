@@ -1532,3 +1532,21 @@ repositories are recorded in `STORYBOARD.md` §Concept, not fixed here.
 - [x] M22.1 Built `src/lib/design-tokens.ts` + `src/pages/design.astro`: OKLCH + WCAG 2.1 contrast swatches for both `.dark` and `.light` themes, fluid `clamp()` type scale with body/step ratios and disk-measured WOFF2 sizes, spacing scale & layout containers, zero-JS reduced-motion-aware duration race and SVG cubic-bezier easing curve demos, asset families table, and performance budget / IA invariants.
 - [x] M22.2 Wrote one developer-facing paragraph per principle naming where each is applied on the site (Chunking, Visual hierarchy, 60 / 30 / 10 colour allocation, Von Restorff, Doherty threshold) with live derived counts and direct links.
 - [x] M22.3 Added `src/lib/design-tokens.test.ts` (11 tests) verifying exact stylesheet/config parity, WCAG/OKLCH math, zero hardcoded hex/clamp/bezier literals in `design.astro`, zero client islands, and reduced-motion rules; proved with `scripts/mutate.mjs` (`MUTATION KILLED`); added `e2e/design.spec.ts` (3/3 passed).
+
+
+---
+
+## MOTION-09 — Motion QA & budget sweep
+
+**Status:** `DONE` (2026-12-05)
+**Priority:** P2 (before release)
+**Objective:** Prove the whole programme holds together on modest hardware, mobile, and assistive settings.
+**Outcome:** Full QA & budget sweep completed across all canonical routes with zero overflow outside the `/resume` print exception, MotionScore S-tier (87/100, 0 D/F), all route payloads at or below ceiling, every review finding fixed or documented with an owner, and the full 337-test E2E suite green (`--workers=1`: 336 runnable passed, 1 documented Chromium `prefers-reduced-data` skip guarded by source tests).
+
+**Tasks**
+- [x] M9.1 Ran 4-route × 7-width responsive matrix (`e2e/responsive.spec.ts` + `e2e/design.spec.ts`): 0 horizontal overflow from 320 to 2560 and 0 sideways wheel scroll at 320 across `/`, `/lab`, `/work/ai-quranic-tafsir`, `/data`, `/design`.
+- [x] M9.2 Ran reduced-motion, reduced-data, and no-JS paths (`motion-chapters`, `motion-instruments`, `signal-loom-lights`, `design`, `contact`): 26/26 runnable passed, 1 documented Chromium `prefers-reduced-data` skip backed by `src/lib/scroll-animations.guard.test.ts` (23/23).
+- [x] M9.3 Recorded payloads (`measure:routes` across `/`, `/work/ai-quranic-tafsir`, `/lab`, `/data`, `/design`, `/about`), runtime probes (`measure:runtime` across 5 routes), and MotionScore (`PUPPETEER_EXECUTABLE_PATH`, **S-tier 87/100**, Desktop S / Mobile S, **0 D/F findings**).
+- [x] M9.4 Fixed all actionable findings: `CodeDNAHelix.tsx` (added `useRafGuard` off-screen pause, single staggered dot tween, `role="img"`, stable keys), `Contact.astro` (replaced orphan `<figcaption>` with `<p>`, added `prefers-reduced-motion`/`prefers-reduced-data` on `.contact-btn`, capped `.contact-card h2` at `3.5rem` < 60px display floor), `CreativeLabTeaser.astro` (hid `.lab-ctl` under `html:not(.js)`, tightened `.lab-frame img` hover to `0.25s` gated behind `@media (hover: hover) and (pointer: fine)`), `e2e/contact.spec.ts` (aligned with MOTION-28 visit card), and `e2e/craft.spec.ts` (matched global `::-webkit-scrollbar` instead of `.lab-row::-webkit-scrollbar`). Documented non-gated findings (`idleFpsAtTop` on `/data`, MotionScore overlap-promoted advisories, legacy `transition-all` outside touched editorial paths).
+- [x] M9.5 Audited motion code and canonical templates with Emil `review-animations`, GSAP `gsap-performance`, and `web-design-guidelines`.
+- [x] M9.6 Ran full E2E suite (`bun run gate:sprint`, `--workers=1`): 334 passed + 2 failures (`craft.spec.ts`, `typography.spec.ts`) → fixed both → re-verified `craft`, `typography`, `contact`, `creative-lab` (17/17 passed), giving **336/336 runnable passed, 1 skipped**.

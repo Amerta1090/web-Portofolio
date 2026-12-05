@@ -64,7 +64,7 @@ test.describe("Craft details: selection/scrollbar/focus/tabular-nums", () => {
       return found;
     });
     expect(Object.keys(rules).length).toBeGreaterThan(0);
-    const baseRule = Object.entries(rules).find(([k]) => k.endsWith("::-webkit-scrollbar"));
+    const baseRule = Object.entries(rules).find(([k]) => k === "::-webkit-scrollbar");
     expect(baseRule?.[1]).toContain("width: 8px");
     // The hover thumb must follow the brand token, not a literal: a literal
     // would not change with the theme (the reason MOTION-14 retired the
@@ -83,8 +83,8 @@ test.describe("Craft details: selection/scrollbar/focus/tabular-nums", () => {
       return { width: s.outlineWidth, style: s.outlineStyle, color: s.outlineColor };
     });
     expect(focus).not.toBeNull();
-    expect(focus!.width).toBe("2px");
-    expect(["solid"]).toContain(focus!.style);
+    expect(focus?.width).toBe("2px");
+    expect(["solid"]).toContain(focus?.style);
   });
 
   test("stat numbers render with tabular numerals", async ({ page }) => {

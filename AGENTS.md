@@ -6,7 +6,7 @@ Stack: Astro 6 + React 18 islands + Tailwind + `motion` + GSAP + D3 + Three/R3F 
 **Read next, only when needed:** `ARCHITECTURE.md` (where code lives) · `prompt.txt` (active sprint; untracked) · `docs/motion/STATUS.md` (programme state) · `docs/lessons/` (history, by topic).
 
 ## Current state
-- Active programme: **Motion Programme** (`docs/motion/`). Last done: **MOTION-22** (2026-12-04, living `/design` colophon generated from real tokens + OKLCH/WCAG contrast + 5 design principles + token-sync guard). Next: **MOTION-09** (motion QA & budget sweep), then 16 → 23 → 10.
+- Active programme: **Motion Programme** (`docs/motion/`). Last done: **MOTION-09** (2026-12-05, full QA & budget sweep: 336/336 E2E runnable passed, MotionScore S-tier 87/100 0 D/F, review-skill fixes on `CodeDNAHelix`/`Contact`/`CreativeLabTeaser`). Next: **MOTION-16** (rating gate KKM 8.5), then 23 → 10.
 - Baselines today: unit 1,162 tests · `check:types` 89 errors / 64 warnings · `biome check .` 180 errors (tracked files only, deterministic — no A/B needed) · build 73 pages · `/` payload 150.4 / 171.1 / 30.4 KB (initial / reachable / html gz) · islands on `/` 7 · scroll listeners on `/` 7 / 8 · `idleFpsAtTop` 0.
 
 ## Verification contract

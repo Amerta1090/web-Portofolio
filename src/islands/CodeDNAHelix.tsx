@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import ErrorBoundary from "../components/atoms/ErrorBoundary";
 import ChartDataTable from "../components/atoms/ChartDataTable";
-import { gsap, ScrollTrigger } from "../lib/gsap";
-import type { GitHubData } from "../types/github";
+import ErrorBoundary from "../components/atoms/ErrorBoundary";
+import { ScrollTrigger, gsap } from "../lib/gsap";
 import { useHydratedReducedMotion } from "../lib/useHydratedReducedMotion";
+import { useRafGuard } from "../lib/useRafGuard";
+import type { GitHubData } from "../types/github";
 
 interface Props {
   gitHubData: GitHubData;
@@ -58,6 +59,7 @@ function getSignatureLabel(data: GitHubData): string {
 export default function CodeDNAHelix({ gitHubData }: Props) {
   const prefersReduced = useHydratedReducedMotion();
   const sectionRef = useRef<HTMLDivElement>(null);
+  const guard = useRafGuard(sectionRef, true, true);
   const dotsGroupRef = useRef<SVGGElement>(null);
   const [visible, setVisible] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -106,26 +108,24 @@ export default function CodeDNAHelix({ gitHubData }: Props) {
   }, [prefersReduced]);
 
   useEffect(() => {
-    if (prefersReduced || !dotsGroupRef.current || !visible) return;
+    if (prefersReduced || !dotsGroupRef.current || !visible || guard.paused) return;
 
     const dots = dotsGroupRef.current.querySelectorAll("circle");
     if (dots.length === 0) return;
 
     const ctx = gsap.context(() => {
-      dots.forEach((dot, i) => {
-        gsap.to(dot, {
-          opacity: 0.2,
-          repeat: -1,
-          yoyo: true,
-          duration: 1.5 + (i % 3) * 0.5,
-          delay: i * 0.25,
-          ease: "sine.inOut",
-        });
+      gsap.to(dots, {
+        opacity: 0.2,
+        repeat: -1,
+        yoyo: true,
+        duration: 1.8,
+        stagger: { each: 0.25 },
+        ease: "sine.inOut",
       });
     }, dotsGroupRef);
 
     return () => ctx.revert();
-  }, [prefersReduced, visible]);
+  }, [prefersReduced, visible, guard.paused]);
 
   const handleRungHover = (idx: number, e: React.MouseEvent) => {
     const langIdx = idx % topLangs.length;
@@ -134,9 +134,7 @@ export default function CodeDNAHelix({ gitHubData }: Props) {
     const rect = sectionRef.current?.getBoundingClientRect();
     if (!rect) return;
 
-    const langRepos = gitHubData.languages.filter(
-      (l) => l.language === lang.language,
-    ).length;
+    const langRepos = gitHubData.languages.filter((l) => l.language === lang.language).length;
     const repoCount = langRepos || "N/A";
 
     setTooltip({
@@ -271,133 +269,129 @@ export default function CodeDNAHelix({ gitHubData }: Props) {
 
   return (
     <ErrorBoundary name="CodeDNAHelix">
-    <div
-      ref={sectionRef}
-      className="w-full py-8 md:py-12 relative select-none"
-    >
-      <div className="max-w-[720px] mx-auto px-4">
-        {visible && (
-          <div className="text-center mb-4">
-            <span className="inline-flex items-center gap-2 text-xs text-text-secondary/40 font-medium tracking-wider">
-              <span className="w-2 h-2 bg-brand rounded-full animate-pulse" />
-              CODE DNA
-            </span>
-          </div>
-        )}
-
-        <div className="relative">
-          <svg
-            viewBox="0 0 1000 800"
-            className="w-full h-auto"
-            aria-label="Code DNA Helix visualizing programming language composition"
-          >
-            <defs>
-              <filter id="glow-filter">
-                <feGaussianBlur stdDeviation="1.5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-
-            <>
-              <path
-                d={leftPath}
-                fill="none"
-                stroke="rgb(var(--color-brand-rgb) / 0.12)"
-                strokeWidth="1.5"
-              />
-              <path
-                d={rightPath}
-                fill="none"
-                stroke="rgb(var(--color-brand-rgb) / 0.12)"
-                strokeWidth="1.5"
-              />
-
-              {rungs.map((rung, i) => {
-                const isHovered = hoveredIdx === i;
-
-                return (
-                  <line
-                    key={i}
-                    x1={rung.x1}
-                    y1={rung.y1}
-                    x2={rung.x2}
-                    y2={rung.y2}
-                    stroke={rung.color}
-                    strokeWidth={isHovered ? rung.thickness + 2 : rung.thickness}
-                    strokeLinecap="round"
-                    opacity={isHovered ? 1 : 0.65}
-                    style={{
-                      filter: isHovered ? "url(#glow-filter)" : undefined,
-                      transition: "opacity 0.2s, stroke-width 0.2s",
-                      cursor: "pointer",
-                    }}
-                    onMouseEnter={(e) => {
-                      setHoveredIdx(i);
-                      handleRungHover(i, e);
-                    }}
-                    onMouseLeave={() => {
-                      setHoveredIdx(null);
-                      setTooltip(null);
-                    }}
-                    onMouseMove={(e) => {
-                      if (hoveredIdx === i) {
-                        handleRungHover(i, e);
-                      }
-                    }}
-                  />
-                );
-              })}
-
-              <g ref={dotsGroupRef}>
-                {dots.map((dot, i) => (
-                  <circle
-                    key={i}
-                    cx={dot.x}
-                    cy={dot.y}
-                    r={2.5}
-                    fill="rgb(var(--color-brand-rgb) / 0.5)"
-                  />
-                ))}
-              </g>
-            </>
-          </svg>
-
-          {tooltip && (
-            <div
-              className="absolute pointer-events-none z-10"
-              style={{
-                left: tooltip.x,
-                top: tooltip.y - 8,
-                transform: "translate(-50%, -100%)",
-              }}
-            >
-              <div className="bg-surface-secondary/95 backdrop-blur-md border border-border/50 rounded-lg px-3 py-2 shadow-xl whitespace-nowrap">
-                <p className="text-sm font-semibold text-text-primary">
-                  {tooltip.lang}
-                </p>
-                <p className="text-xs text-text-secondary/60 mt-0.5">
-                  {tooltip.pct}% of codebase
-                </p>
-              </div>
+      <div ref={sectionRef} className="w-full py-8 md:py-12 relative select-none">
+        <div className="max-w-[720px] mx-auto px-4">
+          {visible && (
+            <div className="text-center mb-4">
+              <span className="inline-flex items-center gap-2 text-xs text-text-secondary/40 font-medium tracking-wider">
+                <span className="w-2 h-2 bg-brand rounded-full animate-pulse" />
+                CODE DNA
+              </span>
             </div>
           )}
-        </div>
 
-        <p className="text-center mt-6 text-xs text-text-secondary/40 italic max-w-sm mx-auto leading-relaxed">
-          {signature}
-        </p>
-        {/* M4.7: same top languages the rungs encode (language → share). */}
-        <ChartDataTable
-          id="codedna-languages"
-          caption="Programming languages by share of codebase"
-          headers={["Language", "Share (%)"]}
-          rows={topLangs.map((l) => [l.language, l.percentage])}
-        />
+          <div className="relative">
+            <svg
+              viewBox="0 0 1000 800"
+              className="w-full h-auto"
+              role="img"
+              aria-label="Code DNA Helix visualizing programming language composition"
+            >
+              <defs>
+                <filter id="glow-filter">
+                  <feGaussianBlur stdDeviation="1.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <>
+                <path
+                  d={leftPath}
+                  fill="none"
+                  stroke="rgb(var(--color-brand-rgb) / 0.12)"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d={rightPath}
+                  fill="none"
+                  stroke="rgb(var(--color-brand-rgb) / 0.12)"
+                  strokeWidth="1.5"
+                />
+
+                {rungs.map((rung, i) => {
+                  const isHovered = hoveredIdx === i;
+
+                  return (
+                    <line
+                      key={`rung-${rung.y1}`}
+                      x1={rung.x1}
+                      y1={rung.y1}
+                      x2={rung.x2}
+                      y2={rung.y2}
+                      stroke={rung.color}
+                      strokeWidth={isHovered ? rung.thickness + 2 : rung.thickness}
+                      strokeLinecap="round"
+                      opacity={isHovered ? 1 : 0.65}
+                      style={{
+                        filter: isHovered ? "url(#glow-filter)" : undefined,
+                        transition: "opacity 0.2s, stroke-width 0.2s",
+                        cursor: "pointer",
+                      }}
+                      onMouseEnter={(e) => {
+                        setHoveredIdx(i);
+                        handleRungHover(i, e);
+                      }}
+                      onMouseLeave={() => {
+                        setHoveredIdx(null);
+                        setTooltip(null);
+                      }}
+                      onMouseMove={(e) => {
+                        if (hoveredIdx === i) {
+                          handleRungHover(i, e);
+                        }
+                      }}
+                    />
+                  );
+                })}
+
+                <g ref={dotsGroupRef}>
+                  {dots.map((dot) => (
+                    <circle
+                      key={`dot-${dot.y}`}
+                      cx={dot.x}
+                      cy={dot.y}
+                      r={2.5}
+                      fill="rgb(var(--color-brand-rgb) / 0.5)"
+                    />
+                  ))}
+                </g>
+              </>
+            </svg>
+
+            {tooltip && (
+              <div
+                className="absolute pointer-events-none z-10"
+                style={{
+                  left: tooltip.x,
+                  top: tooltip.y - 8,
+                  transform: "translate(-50%, -100%)",
+                }}
+              >
+                <div className="bg-surface-secondary/95 backdrop-blur-md border border-border/50 rounded-lg px-3 py-2 shadow-xl whitespace-nowrap">
+                  <p className="text-sm font-semibold text-text-primary">{tooltip.lang}</p>
+                  <p className="text-xs text-text-secondary/60 mt-0.5">
+                    {tooltip.pct}% of codebase
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <p className="text-center mt-6 text-xs text-text-secondary/40 italic max-w-sm mx-auto leading-relaxed">
+            {signature}
+          </p>
+          {/* M4.7: same top languages the rungs encode (language → share). */}
+          <ChartDataTable
+            id="codedna-languages"
+            caption="Programming languages by share of codebase"
+            headers={["Language", "Share (%)"]}
+            rows={topLangs.map((l) => [l.language, l.percentage])}
+          />
+        </div>
       </div>
-    </div>
     </ErrorBoundary>
   );
 }

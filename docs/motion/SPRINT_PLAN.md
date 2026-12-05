@@ -8,49 +8,11 @@ One execution = one sprint. Do not start a second sprint in the same pass.
 
 ---
 
-Completed sprint sections live in `archive/SPRINT_PLAN-done.md`. Find the active one with `grep -n '^## MOTION-28' docs/motion/SPRINT_PLAN.md` and read only that section.
-
-## MOTION-09 — Motion QA & budget sweep
-
-**Status:** `READY` (2026-12-04, after MOTION-22 DONE; runs once on the final shape)
-**Priority:** P2 (before release)
-**Objective:** Prove the whole programme holds together on modest hardware,
-mobile, and assistive settings.
-**Outcome:** A single sweep with documented numbers and no unexplained
-regression.
-
-**Dependencies:** MOTION-22 (all restructure, visual, and motion sprints).
-
-**Scope:** e2e specs, `measure:routes`, `measure:runtime`, MotionScore, docs.
-**Exclusions:** no new features; only fixes required by the sweep.
-
-**Tasks**
-- [ ] M9.1 Run the 4-route × 7-width responsive matrix.
-- [ ] M9.2 Run reduced-motion, reduced-data, and no-JS paths.
-- [ ] M9.3 Record payload, listener, rect-read, and MotionScore ranges.
-- [ ] M9.4 Fix or document every finding.
-- [ ] M9.5 Run the installed review skills as inputs (`RESEARCH.md` §5):
-      Emil `review-animations` + GSAP `gsap-performance` over motion code,
-      `web-design-guidelines` over touched templates; record findings, route
-      visual ones to MOTION-12/13.
-- [ ] M9.6 Run the full e2e suite once (`--workers=1`, nothing else running —
-      MOTION-08 ran targeted specs only).
-
-**Acceptance criteria**
-- Zero overflow outside the documented `/resume` print exception.
-- Zero D/F MotionScore findings.
-- Payload per route at or below the recorded budget.
-- Every finding has an owner or a written exception.
-
-**Definition of Done / verification:** full e2e `--workers=1`, full build,
-`measure:routes`, `measure:runtime`, MotionScore with
-`PUPPETEER_EXECUTABLE_PATH`, docs update.
-
----
+Completed sprint sections live in `archive/SPRINT_PLAN-done.md`. Find the active one with `grep -n '^## MOTION-' docs/motion/SPRINT_PLAN.md` and read only that section.
 
 ## MOTION-16 — Rating gate (KKM 8.5)
 
-**Status:** `PLANNED` (added 2026-10-31)
+**Status:** `READY` (2026-12-05, after MOTION-09 DONE)
 **Priority:** P1 (blocks MOTION-10)
 **Objective:** Re-rate the site with the rubric and decide whether the
 programme may release.

@@ -66,9 +66,9 @@ const { contact } = profile;
     <a class="contact-btn" href={`mailto:${contact.email}`}>Email me</a>
   </div>
 
-  <figcaption class="contact-caption">
+  <p class="contact-caption">
     The Ngrowo river, Tulungagung. Photo: Muhammad Hanif Ramdhani (CC BY-SA 4.0).
-  </figcaption>
+  </p>
 </section>
 
 <style>
@@ -105,8 +105,8 @@ const { contact } = profile;
 
   .contact-card h2 {
     font-weight: 400;
-    font-size: clamp(2.5rem, 1.4rem + 3.5vw, 4.5rem);
-    line-height: 0.95;
+    font-size: clamp(2.25rem, 1.4rem + 2.5vw, 3.5rem);
+    line-height: 0.98;
     letter-spacing: -0.025em;
   }
 
@@ -200,6 +200,12 @@ const { contact } = profile;
       position: static;
       padding: 1.125rem max(18px, env(safe-area-inset-left)) 0;
       color: var(--color-text-secondary);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce), (prefers-reduced-data: reduce) {
+    .contact-btn {
+      transition: none !important;
     }
   }
 </style>

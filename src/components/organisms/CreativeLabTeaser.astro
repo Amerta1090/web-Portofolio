@@ -147,6 +147,10 @@ const { count, experiments } = Astro.props;
     gap: 0.5rem;
   }
 
+  :global(html:not(.js)) .lab-ctl {
+    display: none;
+  }
+
   .lab-ctl button {
     all: unset;
     box-sizing: border-box;
@@ -204,12 +208,17 @@ const { count, experiments } = Astro.props;
     aspect-ratio: 16 / 10;
     object-fit: cover;
     background: var(--color-surface-tertiary);
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .lab-frame:hover img,
   .lab-frame:focus-visible img {
     transform: scale(1.03);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lab-frame:hover img {
+      transform: scale(1.03);
+    }
   }
 
   .lab-meta {

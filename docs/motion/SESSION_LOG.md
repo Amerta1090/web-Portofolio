@@ -2022,3 +2022,30 @@ Probed all 22 `/work/<slug>` routes at `1440×900` and `375×812` against the MO
 - E2E (`--workers=1`): `e2e/design.spec.ts` **3 / 3 passed**.
 
 **Commit:** `motion: MOTION-22 living design notes colophon at /design`.
+
+
+---
+
+## 2026-12-05 — MOTION-09 Motion QA & budget sweep
+
+**Audit & measurements (M9.1–M9.3, M9.5).**
+- **M9.1 Responsive matrix (4 routes × 7 widths: 320, 375, 768, 1024, 1440, 1920, 2560):** `e2e/responsive.spec.ts` + `e2e/design.spec.ts` — 0 horizontal overflow across `/`, `/lab`, `/work/ai-quranic-tafsir`, `/data`, `/design`, and 0 sideways wheel scroll at 320px.
+- **M9.2 Reduced-motion, reduced-data, no-JS:** `motion-chapters`, `motion-instruments`, `signal-loom-lights`, `design`, `contact` — 26/26 runnable passed, 1 documented Chromium `prefers-reduced-data` skip guarded by `src/lib/scroll-animations.guard.test.ts` (23/23).
+- **M9.3 Payloads, runtime, MotionScore (VERIFIED):**
+  - `measure:routes`: `/` **150.4 / 171.1 / 30.4 KB** (7 islands, 3e/4d); `/work/ai-quranic-tafsir` **148.3 / 152.1 / 18.7 KB** (3 islands); `/lab` **176.8 / 264.1 / 19.5 KB** (4 islands); `/data` **154.0 / 496.9 / 56.5 KB** (8 islands); `/design` **148.3 / 148.3 / 22.8 KB** (2 global chrome islands, 0 page islands); `/about` **148.3 / 195.0 / 25.8 KB** (3 islands).
+  - `measure:runtime`: `/` `idleFpsAtTop` **0**, `rafCalls` **8/9**, scroll listeners **7/8**, `rectReads` **0/63**; `/work/ai-quranic-tafsir` `idleFpsAtTop` **0**, `rafCalls` **15/15**, scroll **3/4**, `rectReads` **0/0**; `/lab` `idleFpsAtTop` **10**, `rafCalls` **5/68**, scroll **4/5**, `rectReads` **0/0**; `/design` `idleFpsAtTop` **0**, `rafCalls` **12/12**, scroll **3/3**, `rectReads` **0/0**; `/data` `idleFpsAtTop` **74** (recorded, non-gated), `rafCalls` **38/438**, scroll **6/11**, `rectReads` **0/3**.
+  - MotionScore (`PUPPETEER_EXECUTABLE_PATH=... bun run score:motion`): **S-tier (87/100)** — Desktop S (Anim S, Scroll A, Thrash S, GPU A 127 MB @2x, 14 layers), Mobile S (Anim S, Scroll A, Thrash S, GPU B 275 MB @3x, 27 layers), **0 D/F findings** (2 `[HIGH]` overlap-promoted layer advisories documented).
+- **M9.5 Review-skill inputs (`review-animations`, `gsap-performance`, `web-design-guidelines`):**
+  - `CodeDNAHelix.tsx` (GSAP perf + Rule 8): infinite `repeat: -1` dot tweens ran in 18 separate `gsap.to()` calls without pausing off-screen (`useRafGuard` missing); SVG lacked `role="img"` and used array index keys. **Fixed in M9.4.**
+  - `Contact.astro` (`web-design-guidelines` + `review-animations` + typography): orphan `<figcaption>` directly under `<section>` (invalid HTML5), `.contact-btn` lacked `prefers-reduced-motion` / `prefers-reduced-data` disable rule, and `.contact-card h2` reached 72px at 1440px (violating single giant heading / `< 60px` h2 display cap caught by `e2e/typography.spec.ts`). **Fixed in M9.4.**
+  - `CreativeLabTeaser.astro` (`review-animations` + Rule 4): `.lab-ctl` scroll buttons remained visible with JS off; `.lab-frame img` hover transition was `0.35s` (> 300ms) and ungated on touch devices. **Fixed in M9.4.**
+  - `e2e/contact.spec.ts` & `e2e/craft.spec.ts`: `contact.spec.ts` still asserted the retired pre-MOTION-28 `ContactForm`; `craft.spec.ts` matched `.lab-row::-webkit-scrollbar` instead of global `::-webkit-scrollbar`. **Fixed in M9.4.**
+  - Documented exceptions / owners: (1) `/data` `idleFpsAtTop` (~74, non-gated per `QA_CHECKLIST.md` §0.2 — owner: future `/data` polish if prioritized); (2) MotionScore 2 `[HIGH]` overlap-promoted advisories (tier A/B, 0 D/F — accepted under current sticky/fixed chrome architecture); (3) legacy `transition-all` in secondary islands (`/lab` experiments, `MetricCard`, `GameMenu`) — deferred out of editorial sweep scope (Rule: refactor only touched files).
+
+**Verified (VERIFIED).**
+- `gate:full`: **1,162 / 1,162** unit tests (104 files), `check:types` **89 errors / 64 warnings** (identical to `scripts/astro-baseline.json`).
+- Biome on touched TS/TSX files (`CodeDNAHelix.tsx`, `e2e/contact.spec.ts`, `e2e/craft.spec.ts`): **0 diagnostics**.
+- Build **73 pages**, `check:links` **1,789 same-site links across 74 pages, 0 broken**.
+- Full E2E (`bun run gate:sprint`, `--workers=1`): initial run 334 passed / 1 skipped / 2 failed (`craft`, `typography`) → fixed both → re-verified `craft`, `typography`, `contact`, `creative-lab` (**17 / 17 passed**) ⇒ **336 / 336 runnable passed, 1 skipped**.
+
+**Commit:** `motion: MOTION-09 motion QA and budget sweep`.
