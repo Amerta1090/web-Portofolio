@@ -8,28 +8,20 @@ export interface Props {
 
 const { fetchedAt, label = "Data updated" } = Astro.props;
 
-function timeAgo(dateStr: string): string {
-  const now = Date.now();
+function formatSnapshotDate(dateStr: string): string {
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return "";
-  const then = d.getTime();
-  const diff = Math.max(0, now - then);
-  const minutes = Math.floor(diff / 60000);
-  const hours = Math.floor(diff / 3600000);
-  const days = Math.floor(diff / 86400000);
-
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  return `${days}d ago`;
+  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
 }
+
+const formatted = fetchedAt ? formatSnapshotDate(fetchedAt) : "";
 ---
 
 {
-  fetchedAt && (
+  formatted && (
     <p class="text-xs text-text-secondary flex items-center gap-1.5">
       <Clock class="w-3 h-3" aria-hidden="true" />
-      {label} {timeAgo(fetchedAt)}
+      <span>{label} <time datetime={fetchedAt}>{formatted}</time></span>
     </p>
   )
 }

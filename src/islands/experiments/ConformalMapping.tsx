@@ -326,7 +326,7 @@ export default function ConformalMapping({
   const panXRef = useRef(panX);
   const panYRef = useRef(panY);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   useEffect(() => { funcIdRef.current = funcId; }, [funcId]);
   useEffect(() => { zoomRef.current = zoom; }, [zoom]);

@@ -12,7 +12,7 @@ let _clamp = (x: number, min: number, max: number) =>
 
 let _lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-function sample(field: Float32Array, fx: number, fy: number, stride: number) {
+function sample(field: Float32Array, fx: number, fy: number, stride: number, offset = 0) {
   const x = _clamp(fx, 0, GRID_W - 1);
   const y = _clamp(fy, 0, GRID_H - 1);
   const ix = Math.floor(x);
@@ -21,10 +21,10 @@ function sample(field: Float32Array, fx: number, fy: number, stride: number) {
   const sy = y - iy;
   const ix1 = Math.min(ix + 1, GRID_W - 1);
   const iy1 = Math.min(iy + 1, GRID_H - 1);
-  const v00 = field[_idx(ix, iy) * stride];
-  const v10 = field[_idx(ix1, iy) * stride];
-  const v01 = field[_idx(ix, iy1) * stride];
-  const v11 = field[_idx(ix1, iy1) * stride];
+  const v00 = field[_idx(ix, iy) * stride + offset];
+  const v10 = field[_idx(ix1, iy) * stride + offset];
+  const v01 = field[_idx(ix, iy1) * stride + offset];
+  const v11 = field[_idx(ix1, iy1) * stride + offset];
   return _lerp(_lerp(v00, v10, sx), _lerp(v01, v11, sx), sy);
 }
 
@@ -41,7 +41,7 @@ export default function LiquidDistortion({ compact }: { compact?: boolean }) {
 
   const mouseRef = useRef({ x: -1, y: -1, px: -1, py: -1, down: false });
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   useEffect(() => {
     if (guard.paused) return; // off-screen / tab hidden / reduced-motion → hentikan loop
@@ -74,51 +74,58 @@ export default function LiquidDistortion({ compact }: { compact?: boolean }) {
     const ro = new ResizeObserver(resize);
     ro.observe(container);
 
-    if (!compact) {
-      container.addEventListener("mousemove", (e) => {
-        const rect = container.getBoundingClientRect();
-        const r = mouseRef.current;
-        r.px = r.x;
-        r.py = r.y;
-        r.x = ((e.clientX - rect.left) / rect.width) * GRID_W;
-        r.y = ((e.clientY - rect.top) / rect.height) * GRID_H;
-        r.down = (e.buttons & 1) !== 0;
-      });
-      container.addEventListener("mousedown", (e) => {
-        const rect = container.getBoundingClientRect();
-        const cx = ((e.clientX - rect.left) / rect.width) * GRID_W;
-        const cy = ((e.clientY - rect.top) / rect.height) * GRID_H;
-        const v = velRef.current;
-        const d = dyeRef.current;
-        for (let i = -3; i <= 3; i++) {
-          for (let j = -3; j <= 3; j++) {
-            const gx = Math.round(cx + i);
-            const gy = Math.round(cy + j);
-            if (gx >= 0 && gx < GRID_W && gy >= 0 && gy < GRID_H) {
-              const p = _idx(gx, gy);
-              const dist = Math.sqrt(i * i + j * j);
-              const falloff = Math.max(0, 1 - dist / 4);
-              v[p * 2] += (Math.random() - 0.5) * 200 * falloff;
-              v[p * 2 + 1] += (Math.random() - 0.5) * 200 * falloff;
-              d[p] += 300 * falloff;
-            }
+    const onMouseMove = (e: MouseEvent) => {
+      const rect = container.getBoundingClientRect();
+      const r = mouseRef.current;
+      r.px = r.x;
+      r.py = r.y;
+      r.x = ((e.clientX - rect.left) / rect.width) * GRID_W;
+      r.y = ((e.clientY - rect.top) / rect.height) * GRID_H;
+      r.down = (e.buttons & 1) !== 0;
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      const rect = container.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) / rect.width) * GRID_W;
+      const cy = ((e.clientY - rect.top) / rect.height) * GRID_H;
+      const v = velRef.current;
+      const d = dyeRef.current;
+      for (let i = -3; i <= 3; i++) {
+        for (let j = -3; j <= 3; j++) {
+          const gx = Math.round(cx + i);
+          const gy = Math.round(cy + j);
+          if (gx >= 0 && gx < GRID_W && gy >= 0 && gy < GRID_H) {
+            const p = _idx(gx, gy);
+            const dist = Math.sqrt(i * i + j * j);
+            const falloff = Math.max(0, 1 - dist / 4);
+            v[p * 2] += (Math.random() - 0.5) * 200 * falloff;
+            v[p * 2 + 1] += (Math.random() - 0.5) * 200 * falloff;
+            d[p] += 300 * falloff;
           }
         }
-      });
-      container.addEventListener("mouseleave", () => {
-        mouseRef.current.x = -1;
-        mouseRef.current.y = -1;
-        mouseRef.current.px = -1;
-        mouseRef.current.py = -1;
-        mouseRef.current.down = false;
-      });
+      }
+    };
+    const onMouseLeave = () => {
+      mouseRef.current.x = -1;
+      mouseRef.current.y = -1;
+      mouseRef.current.px = -1;
+      mouseRef.current.py = -1;
+      mouseRef.current.down = false;
+    };
+
+    if (!compact) {
+      container.addEventListener("mousemove", onMouseMove);
+      container.addEventListener("mousedown", onMouseDown);
+      container.addEventListener("mouseleave", onMouseLeave);
     }
 
+    const offscreen = document.createElement("canvas");
+    offscreen.width = GRID_W;
+    offscreen.height = GRID_H;
+    const offCtx = offscreen.getContext("2d");
+    const imgData = offCtx?.createImageData(GRID_W, GRID_H) ?? null;
+
     const loop = () => {
-      if (!runningRef.current) {
-        rafRef.current = requestAnimationFrame(loop);
-        return;
-      }
+      if (!runningRef.current) return;
       timeRef.current += 0.016;
       const { w, h } = getSize();
       const m = mouseRef.current;
@@ -165,33 +172,27 @@ export default function LiquidDistortion({ compact }: { compact?: boolean }) {
         }
       }
 
-      const imgData = ctx.createImageData(w, h);
-      const data = imgData.data;
+      if (offCtx && imgData) {
+        const data = imgData.data;
+        for (let gy = 0; gy < GRID_H; gy++) {
+          for (let gx = 0; gx < GRID_W; gx++) {
+            const dyeVal = sample(d, gx, gy, 1);
+            const velX = sample(v, gx, gy, 2, 0);
+            const velY = sample(v, gx, gy, 2, 1);
+            const speed = Math.min(1, Math.sqrt(velX * velX + velY * velY) / 60);
 
-      for (let py = 0; py < h; py++) {
-        for (let px = 0; px < w; px++) {
-          const gi = (px / w) * GRID_W;
-          const gj = (py / h) * GRID_H;
-          const dyeVal = sample(d, gi, gj, 1);
-          const velX = sample(v, gi, gj, 2);
-          const velY = sample(v, gi, gj + GRID_W * GRID_H, 2);
-          const speed = Math.min(1, Math.sqrt(velX * velX + velY * velY) / 60);
-
-          const dye = Math.min(1, dyeVal / 100);
-          const bg = 6 + speed * 20;
-          const r = Math.floor(bg + dye * 180);
-          const g = Math.floor(bg + dye * 100);
-          const b = Math.floor(bg + 20 + dye * 60);
-
-          const pixelIdx = (py * w + px) * 4;
-          data[pixelIdx] = r;
-          data[pixelIdx + 1] = g;
-          data[pixelIdx + 2] = b;
-          data[pixelIdx + 3] = 255;
+            const dye = Math.min(1, dyeVal / 100);
+            const bg = 6 + speed * 20;
+            const pixelIdx = (gy * GRID_W + gx) * 4;
+            data[pixelIdx] = Math.floor(bg + dye * 180);
+            data[pixelIdx + 1] = Math.floor(bg + dye * 100);
+            data[pixelIdx + 2] = Math.floor(bg + 20 + dye * 60);
+            data[pixelIdx + 3] = 255;
+          }
         }
+        offCtx.putImageData(imgData, 0, 0);
+        ctx.drawImage(offscreen, 0, 0, w, h);
       }
-
-      ctx.putImageData(imgData, 0, 0);
 
       rafRef.current = requestAnimationFrame(loop);
     };
@@ -201,6 +202,11 @@ export default function LiquidDistortion({ compact }: { compact?: boolean }) {
     return () => {
       runningRef.current = false;
       ro.disconnect();
+      if (!compact) {
+        container.removeEventListener("mousemove", onMouseMove);
+        container.removeEventListener("mousedown", onMouseDown);
+        container.removeEventListener("mouseleave", onMouseLeave);
+      }
       cancelAnimationFrame(rafRef.current);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     };

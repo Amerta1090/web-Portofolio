@@ -499,6 +499,9 @@ export default function PCATSNEViz({ compact }: Props) {
     }
   }
 
+  const tsnePositionsRef = useRef(tsnePositions);
+  tsnePositionsRef.current = tsnePositions;
+
   /* ---- t-SNE iteration loop ---- */
   useEffect(() => {
     if (guard.paused) return; // off-screen / tab hidden → hentikan loop
@@ -512,15 +515,16 @@ export default function PCATSNEViz({ compact }: Props) {
       const td = tsneData;
       if (!td) return;
 
+      const cur = tsnePositionsRef.current;
       const P = td.P;
-      const Q = computeQ(tsnePositions);
-      const grad = computeTSNEGradient(tsnePositions, P, Q);
+      const Q = computeQ(cur);
+      const grad = computeTSNEGradient(cur, P, Q);
 
       // Update with momentum
       const lr = (200 / (1 + iterCount * 0.01)) * tsneSpeed;
-      setTsnePositions((prev) => {
-        return prev.map((pos, i) => [pos[0] - lr * grad[i][0], pos[1] - lr * grad[i][1]]);
-      });
+      const next = cur.map((pos, i) => [pos[0] - lr * grad[i][0], pos[1] - lr * grad[i][1]]);
+      tsnePositionsRef.current = next;
+      setTsnePositions(next);
 
       iterCount++;
       setTsneIter(iterCount);

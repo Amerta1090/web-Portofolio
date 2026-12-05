@@ -87,12 +87,12 @@ export function useAssistantSession(options: AssistantSessionOptions = {}) {
       const trimmed = text.trim();
       if (!trimmed) return;
 
-      // Abort any in-flight thinking/stream (interrupt when user types again).
+      // Abort any in-flight thinking/stream and clean up unfinished assistant bubbles.
       clearTimers();
 
       const userId = idFactory();
       setMessages((prev) => [
-        ...prev,
+        ...prev.map((m) => (m.role === "assistant" && m.stage !== "done" ? { ...m, stage: "done" as const } : m)),
         { id: userId, role: "user", text: trimmed, stage: "done" },
       ]);
 

@@ -448,7 +448,6 @@ export const GameMenuEngine: React.FC<{ isOpen: boolean; onClose: () => void }> 
   const navigateTo = useCallback(
     (newState: MenuState, label: string, id: string) => {
       const fromDepth = getDepth(menuState);
-      const toDepth = getDepth(newState);
       setPrevDepth(fromDepth);
 
       if (
@@ -460,6 +459,7 @@ export const GameMenuEngine: React.FC<{ isOpen: boolean; onClose: () => void }> 
 
       setMenuState(newState);
       setActiveIndex(0);
+      setSubIndex(0);
     },
     [menuState],
   );
@@ -608,6 +608,14 @@ export const GameMenuEngine: React.FC<{ isOpen: boolean; onClose: () => void }> 
     }
   }, []);
 
+  // Window-scoped (M4.2.3): paired acquire/release isolated to [isOpen] so
+  // hovering or arrowing through items doesn't thrash body overflow.
+  useEffect(() => {
+    if (!isOpen) return;
+    acquireScrollLock();
+    return () => releaseScrollLock();
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -714,15 +722,10 @@ export const GameMenuEngine: React.FC<{ isOpen: boolean; onClose: () => void }> 
 
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
-    // Window-scoped (M4.2.3): paired acquire/release on the shared counter.
-    // Also restores the exact previous value — the old `"auto"` hardcoded here
-    // clobbered whatever overflow was present before the menu opened.
-    acquireScrollLock();
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
-      releaseScrollLock();
       stopKeyRepeat();
     };
   }, [
@@ -910,6 +913,25 @@ export const GameMenuEngine: React.FC<{ isOpen: boolean; onClose: () => void }> 
             <div
               className={`absolute inset-0 transition-opacity duration-200 ${showScreen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
             >
+              {showScreen && (
+                <div className="absolute top-3 right-4 z-20 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={navigateBack}
+                    className="px-3 py-1.5 text-xs font-mono border border-border bg-bg-secondary text-text-primary hover:border-brand transition-colors"
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close Menu"
+                    className="px-3 py-1.5 text-xs font-mono border border-border bg-bg-secondary text-text-secondary hover:text-brand hover:border-brand transition-colors"
+                  >
+                    Close (Esc)
+                  </button>
+                </div>
+              )}
               <div className="absolute inset-0 mt-16">
                 <AnimatePresence mode="wait">{renderScreen()}</AnimatePresence>
               </div>

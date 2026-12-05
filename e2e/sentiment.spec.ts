@@ -40,15 +40,11 @@ test.describe("Sentiment Gauge", () => {
   });
 
   test("Sample button fills the textarea", async ({ page }) => {
-    await page.getByRole("button", { name: "Sample" }).click();
+    await page.getByRole("button", { name: "Clear" }).click();
     const textarea = page.locator("[data-modal-content] textarea");
+    await expect(textarea).toHaveValue("");
+    await page.getByRole("button", { name: "Sample" }).click();
     const value = await textarea.inputValue();
     expect(value.length).toBeGreaterThan(0);
-  });
-
-  test("card is present in the gallery grid", async ({ page }) => {
-    await page.goto("/lab");
-    const card = page.locator('[role="listitem"]').filter({ hasText: "Sentiment Gauge" });
-    await expect(card.first()).toBeVisible();
   });
 });

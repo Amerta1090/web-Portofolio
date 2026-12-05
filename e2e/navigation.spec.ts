@@ -211,8 +211,8 @@ test.describe("Navigation hierarchy — below lg", () => {
     // Before: dots at (343,24) then a hamburger at (311,24) — both on top of the
     // header theme toggle at (319,12), and a 7-item text list at (278,24) in the
     // 100–300px band. All three states are covered by scrolling past 600px.
-    await page.evaluate(() => window.scrollTo(0, 1200));
-    await page.waitForTimeout(600);
+    await page.evaluate(() => window.scrollTo({ top: 1200, behavior: "instant" }));
+    await page.waitForFunction(() => Math.abs(window.scrollY - 1200) < 2);
     expect(await foreignControlsInHeaderBand(page)).toEqual([]);
 
     // The readout is a desktop-only affordance (hidden lg:flex), unchanged.

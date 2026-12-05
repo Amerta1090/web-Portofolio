@@ -479,9 +479,9 @@ test.describe("Case Study Reactor responsive composition", () => {
 
       // Every control is reachable without a pointer: the stage buttons are
       // the only interactive elements, and they also answer to Enter.
-      await page.locator('[data-reactor-step="problem"]').focus();
+      await page.locator('[data-reactor-step="data"]').focus();
       await page.keyboard.press("Enter");
-      await expect(page.locator('[data-reactor-step="problem"]')).toHaveAttribute(
+      await expect(page.locator('[data-reactor-step="data"]')).toHaveAttribute(
         "aria-current",
         "step",
       );

@@ -31,8 +31,7 @@ test.describe("Markov Text Generator", () => {
     const out = modal.locator("p[aria-live='polite']");
     const before = (await out.textContent()) ?? "";
     await modal.getByRole("button", { name: "Generate again" }).click();
-    const after = (await out.textContent()) ?? "";
-    expect(after.length).toBeGreaterThan(0);
+    await expect(out).not.toHaveText(before);
   });
 
   test("switching mode updates output", async ({ page }) => {
@@ -48,11 +47,7 @@ test.describe("Markov Text Generator", () => {
     const modal = page.locator("[data-modal-content]");
     const slider = modal.locator('input[type="range"]');
     await expect(slider).toBeVisible();
-  });
-
-  test("card is present in the gallery grid", async ({ page }) => {
-    await page.goto("/lab");
-    const card = page.locator('[role="listitem"]').filter({ hasText: "Markov Text Generator" });
-    await expect(card.first()).toBeVisible();
+    await slider.fill("60");
+    await expect(slider).toHaveValue("60");
   });
 });

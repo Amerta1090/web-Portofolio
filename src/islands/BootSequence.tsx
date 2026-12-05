@@ -131,11 +131,11 @@ export default function BootSequence({ gitHubData, profileName, onComplete }: Pr
   }, [phase, skipped]);
 
   useEffect(() => {
-    if (skipped || phase === "complete") return;
+    if (!started || skipped || phase === "complete") return;
     const handler = () => handleSkip();
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [skipped, phase, handleSkip]);
+  }, [started, skipped, phase, handleSkip]);
 
   const showSkip = started && !skipped && phase !== "complete";
 

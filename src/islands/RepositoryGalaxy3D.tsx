@@ -2,13 +2,16 @@ import { AdaptiveDpr, OrbitControls, PerformanceMonitor, Stars } from "@react-th
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ExternalLink, GitFork, Star, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LineBasicMaterial, LineSegments } from "three";
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from "three";
 import RepoPlanet from "../components/atoms/RepoPlanet";
 import { clampDt } from "../lib/damping";
-import useDocumentVisible from "../lib/useDocumentVisible";
+import { getLangColor } from "../lib/lang-colors";
+import { useRafGuard } from "../lib/useRafGuard";
 import type { GitHubData, GitHubRepo } from "../types/github";
+
+const CAMERA_TARGET = new Vector3(0, 0, 8);
 
 interface PlanetConfig {
   repo: GitHubRepo;
@@ -24,33 +27,6 @@ interface Props {
   planets: PlanetConfig[];
   repos: GitHubRepo[];
   gitHubData: GitHubData;
-}
-
-function getLangColor(lang: string | null): string {
-  const colors: Record<string, string> = {
-    "Jupyter Notebook": "#DA5B0B",
-    Java: "#B07219",
-    TypeScript: "#3178C6",
-    Kotlin: "#A97BFF",
-    HTML: "#E34F26",
-    Python: "#3572A5",
-    JavaScript: "#F7DF1E",
-    Astro: "#FF5A03",
-    CSS: "#563D7C",
-    Makefile: "#427819",
-    Go: "#00ADD8",
-    Rust: "#DEA584",
-    Swift: "#F05138",
-    Ruby: "#CC342D",
-    "C++": "#F34B7D",
-    C: "#555555",
-    "C#": "#178600",
-    PHP: "#4F5D95",
-    Scala: "#C22D40",
-    Shell: "#89E051",
-  };
-  if (!lang) return "#6b7280";
-  return colors[lang] ?? "#6b7280";
 }
 
 function GalaxyCenter() {
@@ -100,6 +76,8 @@ function ConnectionLines({ planets }: { planets: PlanetConfig[] }) {
     return geo;
   }, [planets]);
 
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
   useFrame(({ clock }) => {
     if (lineRef.current) {
       const opacity = 0.15 + Math.sin(clock.elapsedTime * 0.5) * 0.1;
@@ -126,9 +104,8 @@ function CameraFlythrough({ onComplete }: { onComplete: () => void }) {
 
     // M4.5: clamp the useFrame delta — a tab-switch spike must not teleport
     // the intro camera in one frame (the lerp itself was already dt-aware).
-    const target = new Vector3(0, 0, 8);
-    if (camera.position.distanceTo(target) > 0.1) {
-      camera.position.lerp(target, clampDt(delta) * 0.6);
+    if (camera.position.distanceTo(CAMERA_TARGET) > 0.1) {
+      camera.position.lerp(CAMERA_TARGET, clampDt(delta) * 0.6);
       camera.lookAt(0, 0, 0);
     } else {
       doneRef.current = true;
@@ -231,14 +208,15 @@ function GalaxySceneInner({
 
 export default function RepositoryGalaxy3D({ planets, repos, gitHubData }: Props) {
   const [selected, setSelected] = useState<GitHubRepo | null>(null);
-  const documentVisible = useDocumentVisible();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const guard = useRafGuard(containerRef);
 
   return (
-    <div className="relative w-full h-full">
+    <div ref={containerRef} className="relative w-full h-full">
       <Canvas
         camera={{ position: [0, 0, 12], fov: 50 }}
         dpr={[1, 1.5]}
-        frameloop={documentVisible ? "always" : "demand"}
+        frameloop={!guard.paused ? "always" : "demand"}
         gl={{
           antialias: true,
           alpha: false,

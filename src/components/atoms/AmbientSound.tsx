@@ -75,10 +75,22 @@ export default function AmbientSound({ harmony = "amber", enabled = true }: Ambi
       lfo.connect(lfoGain);
       lfoGain.connect(masterGain.gain as any);
       lfo.start();
+      oscsRef.current.push(lfo);
 
       startedRef.current = true;
     } catch {
       // Audio context not available
+    }
+  }, [enabled]);
+
+  // Suspend or resume when enabled toggles
+  useEffect(() => {
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+    if (enabled) {
+      ctx.resume().catch(() => {});
+    } else {
+      ctx.suspend().catch(() => {});
     }
   }, [enabled]);
 
@@ -91,12 +103,15 @@ export default function AmbientSound({ harmony = "amber", enabled = true }: Ambi
     if (oscsRef.current[2]) oscsRef.current[2].frequency.setTargetAtTime(base * 2, ctxRef.current.currentTime, 0.5);
   }, [harmony]);
 
-  // Start on first user interaction
+  // Start on first user interaction once enabled
   useEffect(() => {
+    if (!enabled || startedRef.current) return;
     const handler = () => {
       start();
-      document.removeEventListener("pointerdown", handler);
-      document.removeEventListener("keydown", handler);
+      if (startedRef.current) {
+        document.removeEventListener("pointerdown", handler);
+        document.removeEventListener("keydown", handler);
+      }
     };
     document.addEventListener("pointerdown", handler);
     document.addEventListener("keydown", handler);
@@ -104,7 +119,7 @@ export default function AmbientSound({ harmony = "amber", enabled = true }: Ambi
       document.removeEventListener("pointerdown", handler);
       document.removeEventListener("keydown", handler);
     };
-  }, [start]);
+  }, [enabled, start]);
 
   useEffect(() => {
     return () => {

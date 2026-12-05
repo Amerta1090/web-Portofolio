@@ -204,7 +204,7 @@ export default function PrisonersDilemma({ compact }: { compact?: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<number>(0);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const [population, setPopulation] = useState<StrategyId[]>(initPopulation);
   const [history, setHistory] = useState<GenerationStats[]>([]);

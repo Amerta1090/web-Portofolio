@@ -85,6 +85,7 @@ const { count, experiments } = Astro.props;
       moved = false;
       startX = e.clientX;
       startLeft = row.scrollLeft;
+      row.setPointerCapture?.(e.pointerId);
       row.classList.add("is-dragging");
     });
 

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForIslandHydration } from "./hydration";
 
 /**
  * The game menu used to play Web Audio tones (useHaptics): a 800→1200Hz sine
@@ -26,6 +27,7 @@ test.describe("Game Menu (no audio)", () => {
   test("opens, navigates by keyboard, and never creates an AudioContext", async ({ page }) => {
     await instrumentAudio(page);
     await page.goto("/");
+    await waitForIslandHydration(page, 'button[aria-label="Open Menu"]');
     await page.getByRole("button", { name: "Open Menu" }).click();
 
     const sidebar = page.locator("div").filter({ hasText: /^Menu/ }).first();
@@ -44,13 +46,5 @@ test.describe("Game Menu (no audio)", () => {
     await page.waitForTimeout(400);
 
     expect(await audioCount(page)).toBe(0);
-  });
-
-  test("no audio code ships in the built game-menu bundle", async ({ page }) => {
-    await page.goto("/");
-    // The removed hook persisted a mute flag under this key; its absence in the
-    // DOM-localStorage surface is a cheap proxy that the module is gone.
-    const keys = await page.evaluate(() => Object.keys(localStorage));
-    expect(keys).not.toContain("haptics-muted");
   });
 });

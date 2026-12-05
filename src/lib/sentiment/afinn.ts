@@ -140,7 +140,8 @@ export function score(text: string): SentimentResult {
   }
 
   const count = words.length;
-  const avg = count === 0 ? 0 : Math.max(-1, Math.min(1, Number((total / count).toFixed(4))));
+  // Normalize AFINN (-5..+5) into [-1, 1] so weak words don't saturate to ±1.
+  const avg = count === 0 ? 0 : Math.max(-1, Math.min(1, Number((total / (count * 5)).toFixed(4))));
   const positive = words.filter((w) => w.score > 0).length;
   const negative = words.filter((w) => w.score < 0).length;
 

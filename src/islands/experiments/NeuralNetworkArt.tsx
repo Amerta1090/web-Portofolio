@@ -431,7 +431,7 @@ export default function NeuralNetworkArt({ compact }: { compact?: boolean }) {
   const stepsRef = useRef(2);
   const timeRef = useRef(0);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   useEffect(() => { taskRef.current = task; }, [task]);
   useEffect(() => { pausedRef.current = paused; }, [paused]);
@@ -456,6 +456,7 @@ export default function NeuralNetworkArt({ compact }: { compact?: boolean }) {
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    runningRef.current = true;
 
     const resize = () => {
       const rect = container.getBoundingClientRect();

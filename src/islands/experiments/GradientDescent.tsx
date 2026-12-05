@@ -192,7 +192,7 @@ export default function GradientDescent({ compact }: { compact?: boolean }) {
   const runningRef = useRef(true);
   const timeRef = useRef(0);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const [visible, setVisible] = useState<Record<OptimizerType, boolean>>({
     sgd: true,

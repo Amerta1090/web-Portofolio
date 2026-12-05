@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import CommandPalette from "./CommandPalette";
 
-function openWithKey() {
+async function openWithKey() {
   fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+  await screen.findByRole("dialog", { name: "Command palette" });
 }
 
 function getOptions() {
@@ -12,6 +13,10 @@ function getOptions() {
 }
 
 describe("CommandPalette", () => {
+  beforeAll(async () => {
+    await import("./CommandPaletteDialog");
+  });
+
   let scrollSpy: ReturnType<typeof vi.fn>;
   let assignSpy: ReturnType<typeof vi.fn>;
 
@@ -44,45 +49,45 @@ describe("CommandPalette", () => {
     vi.restoreAllMocks();
   });
 
-  it("does not render the overlay by default", () => {
+  it("does not render the overlay by default", async () => {
     render(<CommandPalette />);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("opens the overlay via Ctrl+K", () => {
+  it("opens the overlay via Ctrl+K", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     expect(screen.getByRole("dialog", { name: "Command palette" })).toBeTruthy();
   });
 
-  it("shows a hint when the query is empty", () => {
+  it("shows a hint when the query is empty", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     expect(
       screen.getByText(/Ketik untuk mencari skill, proyek, eksperimen lab, atau halaman/),
     ).toBeTruthy();
   });
 
-  it("returns results when typing a query", () => {
+  it("returns results when typing a query", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "galaxy" } });
     expect(screen.getByRole("list", { name: "Hasil pencarian" })).toBeTruthy();
     expect(getOptions().length).toBeGreaterThan(0);
   });
 
-  it("shows an empty state when nothing matches", () => {
+  it("shows an empty state when nothing matches", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "zzzzqqqqx" } });
     expect(screen.getByText("Tidak ada hasil yang cocok.")).toBeTruthy();
   });
 
-  it("supports ArrowDown/ArrowUp selection", () => {
+  it("supports ArrowDown/ArrowUp selection", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "machine" } });
 
@@ -96,9 +101,9 @@ describe("CommandPalette", () => {
     expect(options[0].getAttribute("aria-current")).toBe("true");
   });
 
-  it("activates a single lab result via Enter (navigates)", () => {
+  it("activates a single lab result via Enter (navigates)", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "galaxy" } });
     const option = getOptions()[0];
@@ -107,9 +112,9 @@ describe("CommandPalette", () => {
     expect(assignSpy).toHaveBeenCalledWith("/lab#galaxy-formation");
   });
 
-  it("navigates to the About page for skill items (MOTION-19)", () => {
+  it("navigates to the About page for skill items (MOTION-19)", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "docker" } });
     const option = getOptions()[0];
@@ -121,13 +126,13 @@ describe("CommandPalette", () => {
     expect(scrollSpy).not.toHaveBeenCalled();
   });
 
-  it("scrolls to a home anchor for page items", () => {
+  it("scrolls to a home anchor for page items", async () => {
     const anchor = document.createElement("div");
     anchor.id = "contact";
     document.body.appendChild(anchor);
 
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "contact" } });
     const option = getOptions()[0];
@@ -139,9 +144,9 @@ describe("CommandPalette", () => {
     anchor.remove();
   });
 
-  it("activates a result on click", () => {
+  it("activates a result on click", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "galaxy" } });
     const option = getOptions()[0];
@@ -149,23 +154,23 @@ describe("CommandPalette", () => {
     expect(assignSpy).toHaveBeenCalledWith("/lab#galaxy-formation");
   });
 
-  it("clears the query with the clear button", () => {
+  it("clears the query with the clear button", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "galaxy" } });
     fireEvent.click(screen.getByLabelText("Bersihkan pencarian"));
     expect(input.getAttribute("value")).toBe("");
   });
 
-  it("closes the overlay on Escape and restores prior focus", () => {
+  it("closes the overlay on Escape and restores prior focus", async () => {
     const button = document.createElement("button");
     document.body.appendChild(button);
     button.focus();
     const focusSpy = vi.spyOn(button, "focus");
 
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     expect(screen.getByRole("dialog")).toBeTruthy();
 
     fireEvent.keyDown(window, { key: "Escape" });
@@ -174,18 +179,18 @@ describe("CommandPalette", () => {
     expect(focusSpy).toHaveBeenCalled();
   });
 
-  it("categorizes results with type badges", () => {
+  it("categorizes results with type badges", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "galaxy" } });
     const listbox = screen.getByRole("list", { name: "Hasil pencarian" });
     expect(within(listbox).getByText("Lab")).toBeTruthy();
   });
 
-  it("traps Tab focus within the dialog", () => {
+  it("traps Tab focus within the dialog", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "galaxy" } });
     const clearBtn = screen.getByLabelText("Bersihkan pencarian");
@@ -196,9 +201,9 @@ describe("CommandPalette", () => {
     expect(document.activeElement).toBe(input);
   });
 
-  it("filters results by category segment", () => {
+  it("filters results by category segment", async () => {
     render(<CommandPalette />);
-    openWithKey();
+    await openWithKey();
     const input = screen.getByRole("searchbox");
     // "python" spans skills, certifications, experience, and projects.
     fireEvent.change(input, { target: { value: "python" } });

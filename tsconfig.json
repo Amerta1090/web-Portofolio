@@ -20,6 +20,6 @@
       "@data/*": ["data/*"]
     }
   },
-  "include": ["src/**/*", "data/**/*"],
+  "include": [".astro/types.d.ts", "src/**/*", "data/**/*"],
   "exclude": ["node_modules", "dist"]
 }

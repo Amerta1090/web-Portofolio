@@ -18,7 +18,7 @@ export function groupThousands(value: number): string {
 export function formatNumber(value: number, digits = 0): string {
   const fixed = value.toFixed(digits);
   const [whole, fraction] = fixed.split(".");
-  const grouped = groupThousands(Number(whole));
+  const grouped = whole === "-0" ? "-0" : groupThousands(Number(whole));
   return fraction === undefined ? grouped : `${grouped}.${fraction}`;
 }
 

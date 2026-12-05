@@ -52,7 +52,7 @@ export default function LogisticMap({ compact }: { compact?: boolean }) {
   useEffect(() => { x0Ref.current = x0; }, [x0]);
   useEffect(() => { showCobwebRef.current = showCobweb; }, [showCobweb]);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const handleSweep = useCallback(() => {
     setSweeping(true);

@@ -153,7 +153,7 @@ export default function FractalFlameSync({ compact }: { compact?: boolean }) {
   useEffect(() => { colorModeRef.current = colorMode; }, [colorMode]);
   useEffect(() => { baseWeightsStateRef.current = baseWeights; }, [baseWeights]);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const initBuffers = useCallback((w: number, h: number) => {
     dimsRef.current = { w, h };

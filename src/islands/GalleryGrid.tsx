@@ -382,13 +382,12 @@ export default function GalleryGrid() {
   // Deep link: auto-launch experiment from URL hash
   useEffect(() => {
     const hash = window.location.hash.replace("#", "");
-    if (hash) {
-      const match = experiments.find((e) => e.id === hash);
-      if (match) {
-        // Small delay to let the page render first
-        setTimeout(() => handleLaunch(match.id), 300);
-      }
-    }
+    if (!hash) return;
+    const match = experiments.find((e) => e.id === hash);
+    if (!match) return;
+    // Small delay to let the page render first
+    const timer = window.setTimeout(() => handleLaunch(match.id), 300);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Update hash when experiment opens/closes
@@ -398,7 +397,7 @@ export default function GalleryGrid() {
     } else {
       const hash = window.location.hash;
       if (hash && experiments.some((e) => e.id === hash.replace("#", ""))) {
-        history.replaceState(null, "", window.location.pathname);
+        history.replaceState(window.history.state, "", window.location.pathname);
       }
     }
   }, [activeExperiment]);
@@ -468,7 +467,13 @@ export default function GalleryGrid() {
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       // If modal is open, only Esc is handled (already in ExperimentModal)
-      if (activeExperiment) return;
+      if (activeExperiment || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest("input, textarea, select, [contenteditable='true'], [role='dialog'], dialog")
+      ) {
+        return;
+      }
 
       const count = visibleExperiments.length;
 

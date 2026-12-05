@@ -109,7 +109,7 @@ export default function FourierEpicycles({ compact }: { compact?: boolean }) {
   useEffect(() => { speedRef.current = speed; }, [speed]);
   useEffect(() => { showCirclesRef.current = showCircles; }, [showCircles]);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const handleClear = useCallback(() => {
     pointsRef.current = [];

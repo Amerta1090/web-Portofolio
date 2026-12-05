@@ -196,7 +196,7 @@ export default function NoiseTopography({ compact }: { compact?: boolean }) {
     permRef.current = seededPerm(seed);
   }, [seed]);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const handleExportSTL = useCallback(() => {
     const h = heightsRef.current;

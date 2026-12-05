@@ -108,7 +108,7 @@ export default function CaseStudyReactor({ stages }: CaseStudyReactorProps) {
     setActiveId(id);
     if (typeof window === "undefined") return;
     // replaceState, never scroll: the reader keeps their place in the page.
-    window.history.replaceState(null, "", `#${stageAnchorId(id)}`);
+    window.history.replaceState(window.history.state, "", `#${stageAnchorId(id)}`);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {

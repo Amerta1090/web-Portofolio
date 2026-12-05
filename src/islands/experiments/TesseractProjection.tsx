@@ -228,7 +228,7 @@ export default function TesseractProjection({ compact }: Props) {
   const dragRotatingRef = useRef(dragRotating);
   const dragStartRef = useRef({ x: 0, y: 0 });
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   useEffect(() => { planesRef.current = planes; }, [planes]);
   useEffect(() => { autoRotateRef.current = autoRotate; }, [autoRotate]);

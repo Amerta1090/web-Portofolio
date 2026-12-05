@@ -149,8 +149,8 @@ export function respond(input: string): AssistantResponse {
   const special = handleSpecialCommand(normalized);
   if (special) return special;
 
-  // 3. Greeting
-  if (GREETING_WORDS.some((w) => normalized.startsWith(w))) {
+  // 3. Greeting (whole-word prefix so "hiring" / "history" aren't hijacked by "hi")
+  if (GREETING_WORDS.some((w) => normalized === w || normalized.startsWith(`${w} `) || normalized.startsWith(`${w},`) || normalized.startsWith(`${w}!`))) {
     return { type: "greeting", text: GREETING_RESPONSES[hashIndex(normalized, GREETING_RESPONSES.length)] };
   }
 

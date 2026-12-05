@@ -4,6 +4,7 @@ import { Star } from "lucide-react";
 import ErrorBoundary from "../components/atoms/ErrorBoundary";
 import { useCapabilityStore } from "../lib/useCapabilityStore";
 import { useExperienceTier, getEffectiveTier } from "../lib/useExperienceTier";
+import { getLangColor } from "../lib/lang-colors";
 import NetworkGraph from "../components/atoms/NetworkGraph";
 import type { GitHubRepo, GitHubData } from "../types/github";
 import type { GraphNode, GraphLink } from "../components/atoms/NetworkGraph";
@@ -48,44 +49,20 @@ function generateGalaxyLayout(repos: GitHubRepo[]): PlanetConfig[] {
     const y = (armIndex * 0.3) - (arm * 0.2);
     const size = 0.3 + (repo.stars / maxStars) * 1.2;
 
+    let h = 2166136261;
+    for (let k = 0; k < repo.name.length; k++) h = Math.imul(h ^ repo.name.charCodeAt(k), 16777619);
+    const seed = ((h >>> 0) % 1000) / 1000;
+
     return {
       repo,
       position: [x, y, z] as [number, number, number],
       size: Math.max(0.3, Math.min(size, 2)),
       color: getLangColor(repo.language),
-      orbitSpeed: 0.1 + Math.random() * 0.15 / (radius || 1),
+      orbitSpeed: 0.1 + (seed * 0.15) / (radius || 1),
       orbitRadius: radius,
       initialAngle: angle,
     };
   });
-}
-
-const LANG_COLORS: Record<string, string> = {
-  "Jupyter Notebook": "#DA5B0B",
-  Java: "#B07219",
-  TypeScript: "#3178C6",
-  Kotlin: "#A97BFF",
-  HTML: "#E34F26",
-  Python: "#3572A5",
-  JavaScript: "#F7DF1E",
-  Astro: "#FF5A03",
-  CSS: "#563D7C",
-  Makefile: "#427819",
-  Go: "#00ADD8",
-  Rust: "#DEA584",
-  Swift: "#F05138",
-  Ruby: "#CC342D",
-  "C++": "#F34B7D",
-  C: "#555555",
-  "C#": "#178600",
-  PHP: "#4F5D95",
-  Scala: "#C22D40",
-  Shell: "#89E051",
-};
-
-function getLangColor(lang: string | null): string {
-  if (!lang) return "#6b7280";
-  return LANG_COLORS[lang] ?? "#6b7280";
 }
 
 const LazyGalaxy3D = lazy(() => import("./RepositoryGalaxy3D"));

@@ -153,7 +153,7 @@ export default function ThreeBodyProblem({ compact }: { compact?: boolean }) {
   const stepCountRef = useRef(0);
   const hudFrameRef = useRef(0);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const [preset, setPreset] = useState<Preset>("figure8");
   const [paused, setPaused] = useState(false);

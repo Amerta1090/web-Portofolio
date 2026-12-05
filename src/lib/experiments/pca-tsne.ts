@@ -1,5 +1,7 @@
 /** Pure math for the PCA / t-SNE lab experiment (no React, no DOM). */
 
+import { mulberry32 } from "../markov/markov";
+
 export type PCAStep = "center" | "covariance" | "eigenvectors" | "project";
 
 export interface ClusterConfig {
@@ -12,12 +14,12 @@ export interface ClusterConfig {
 /*  Math helpers                                                      */
 /* ------------------------------------------------------------------ */
 
-export function randn(): number {
+export function randn(rng: () => number = mulberry32(42)): number {
   // Box-Muller transform
   let u = 0,
     v = 0;
-  while (u === 0) u = Math.random();
-  while (v === 0) v = Math.random();
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
   return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
 }
 
@@ -65,11 +67,12 @@ export function makeIdentity(n: number): number[][] {
 /*  Cluster generation                                                */
 /* ------------------------------------------------------------------ */
 
-export function generateClusters(cfg: ClusterConfig): {
+export function generateClusters(cfg: ClusterConfig, seed = 42): {
   data: number[][];
   labels: number[];
   clusterCenters: number[][];
 } {
+  const rng = mulberry32(seed);
   const { count, dims, pointsPerCluster } = cfg;
   const total = count * pointsPerCluster;
   const data: number[][] = new Array(total);
@@ -77,13 +80,13 @@ export function generateClusters(cfg: ClusterConfig): {
   const clusterCenters: number[][] = [];
 
   for (let c = 0; c < count; c++) {
-    // Random cluster center in [-5, 5]^dims
-    const center = Array.from({ length: dims }, () => (Math.random() - 0.5) * 10);
+    // Seeded cluster center in [-5, 5]^dims
+    const center = Array.from({ length: dims }, () => (rng() - 0.5) * 10);
     clusterCenters.push(center);
-    const spread = 0.5 + Math.random() * 1.0; // per-cluster variance
+    const spread = 0.5 + rng() * 1.0; // per-cluster variance
     for (let p = 0; p < pointsPerCluster; p++) {
       const idx = c * pointsPerCluster + p;
-      const point = center.map((mu) => mu + randn() * spread);
+      const point = center.map((mu) => mu + randn(rng) * spread);
       data[idx] = point;
       labels[idx] = c;
     }
@@ -108,8 +111,10 @@ export function centerData(data: number[][]): { centered: number[][]; mean: numb
 
 export function computeCovariance(centered: number[][]): number[][] {
   const n = centered.length;
+  if (n === 0) return [];
   const dims = centered[0].length;
   const cov: number[][] = Array.from({ length: dims }, () => new Array(dims).fill(0));
+  if (n <= 1) return cov;
   for (const row of centered) {
     for (let i = 0; i < dims; i++) {
       for (let j = 0; j < dims; j++) {
@@ -129,12 +134,13 @@ export function powerIterate(
   const n = mat.length;
   const eigenvalues: number[] = [];
   const eigenvectors: number[][] = [];
+  const rng = mulberry32(1337);
 
   // Deflate and find each eigenvector
   const M = mat.map((row) => [...row]);
 
   for (let ev = 0; ev < k; ev++) {
-    let v = Array.from({ length: n }, () => randn());
+    let v = Array.from({ length: n }, () => randn(rng));
     let prevLambda = 0;
     for (let iter = 0; iter < maxIter; iter++) {
       // Normalize

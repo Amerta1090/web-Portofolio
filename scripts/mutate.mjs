@@ -59,10 +59,12 @@ const restore = () => {
     process.exit(2);
   }
 };
-process.on("SIGINT", () => {
+const onSignal = () => {
   restore();
   process.exit(2);
-});
+};
+process.on("SIGINT", onSignal);
+process.on("SIGTERM", onSignal);
 
 writeFileSync(file, mutated);
 let passed;

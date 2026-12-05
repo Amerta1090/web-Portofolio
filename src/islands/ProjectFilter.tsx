@@ -43,10 +43,8 @@ export default function ProjectFilter({ projects, baseUrl }: Props) {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const cat = params.get("category") || "";
-    const q = params.get("q") || "";
-    if (cat) setActiveCategory(cat);
-    if (q) setSearchQuery(q);
+    setActiveCategory(params.get("category") || "");
+    setSearchQuery(params.get("q") || "");
   }, [setActiveCategory, setSearchQuery]);
 
   const updateUrl = useCallback(
@@ -55,7 +53,7 @@ export default function ProjectFilter({ projects, baseUrl }: Props) {
       if (category) params.set("category", category);
       if (query) params.set("q", query);
       const newUrl = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
-      window.history.replaceState({}, "", newUrl);
+      window.history.replaceState(window.history.state, "", newUrl);
     },
     [baseUrl],
   );

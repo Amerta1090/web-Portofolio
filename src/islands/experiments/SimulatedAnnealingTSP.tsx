@@ -276,7 +276,7 @@ export default function SimulatedAnnealingTSP({
   const speedRef = useRef(50);
   const pausedRef = useRef(true);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   useEffect(() => { citiesRef.current = cities; }, [cities]);
   useEffect(() => { initialTempRef.current = initialTemp; }, [initialTemp]);

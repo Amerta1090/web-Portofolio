@@ -116,58 +116,14 @@ export default function EasterEgg({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [konamiCode, activate]);
 
-  // Console secrets
-  useEffect(() => {
-    if (consoleSecrets.length === 0) return;
-
-    const secrets = consoleSecrets;
-    const originalLog = console.log;
-    const originalWarn = console.warn;
-
-    const handler = {
-      get(target: typeof console, prop: string) {
-        if (prop === "log" || prop === "warn") {
-          return (...args: unknown[]) => {
-            const msg = args.join(" ");
-            const secret = secrets.find((s) => msg.includes(s.trigger));
-            if (secret) {
-              originalLog(`%c${secret.response}`, "color: #dafa9c; font-weight: bold; font-size: 12px;");
-              secret.effect?.();
-              activate(`console-${secret.trigger}`);
-            }
-            Reflect.apply(originalLog, console, args);
-          };
-        }
-        return Reflect.get(target, prop);
-      },
-    };
-
-    const proxy = new Proxy(console, handler);
-
-    (window as any).__consoleProxy = proxy;
-
-    // Display welcome message
-    originalLog(
-      "%c🐣 Easter Egg Hunt!",
-      "color: #dafa9c; font-size: 16px; font-weight: bold;",
-    );
-    originalLog(
-      "%cType 'help' in the console for available commands.",
-      "color: #888; font-size: 12px;",
-    );
-
-    return () => {
-      delete (window as any).__consoleProxy;
-    };
-  }, [consoleSecrets, activate]);
-
   // Hidden click zones
   useEffect(() => {
     if (hiddenZones.length === 0) return;
     const activatedHidden = new Set<string>();
 
     const onClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
+      if (!(e.target instanceof Element)) return;
+      const target = e.target;
       for (const zone of hiddenZones) {
         if (
           !activatedHidden.has(zone.name) &&

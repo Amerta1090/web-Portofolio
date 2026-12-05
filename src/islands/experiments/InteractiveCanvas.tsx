@@ -335,7 +335,7 @@ export default function InteractiveCanvas({ compact }: { compact?: boolean }) {
   const particleModeRef = useRef(false);
   const lastParticleSpawnRef = useRef({ x: 0, y: 0, time: 0 });
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const [strokes, setStrokes] = useState<StrokeData[]>([]);
   const [nodes, setNodes] = useState<GraphNode[]>([]);
@@ -420,14 +420,15 @@ export default function InteractiveCanvas({ compact }: { compact?: boolean }) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const w = canvas.width;
-    const h = canvas.height;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.width / dpr;
+    const h = canvas.height / dpr;
     const ox = oxRef.current;
     const oy = oyRef.current;
     const sc = scRef.current;
 
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
 
     drawGrid(ctx, w, h, ox, oy, sc);
 

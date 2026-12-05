@@ -226,13 +226,16 @@ export async function fetchLanguages(): Promise<GitHubLangStats[]> {
     );
 
     const total = [...langMap.values()].reduce((a, b) => a + b, 0);
-    const stats: GitHubLangStats[] = [...langMap.entries()]
-      .map(([language, bytes]) => ({
-        language,
-        percentage: Math.round((bytes / total) * 1000) / 10,
-      }))
-      .sort((a, b) => b.percentage - a.percentage)
-      .slice(0, 10);
+    const stats: GitHubLangStats[] =
+      total === 0
+        ? []
+        : [...langMap.entries()]
+            .map(([language, bytes]) => ({
+              language,
+              percentage: Math.round((bytes / total) * 1000) / 10,
+            }))
+            .sort((a, b) => b.percentage - a.percentage)
+            .slice(0, 10);
 
     writeCache("languages.json", stats);
     return stats;
@@ -392,7 +395,7 @@ export async function fetchTopRepos(): Promise<GitHubRepo[]> {
 
   try {
     const repos = await fetchAllRepos();
-    const sorted = repos.sort((a, b) => b.stars - a.stars).slice(0, 10);
+    const sorted = [...repos].sort((a, b) => b.stars - a.stars).slice(0, 10);
     writeCache("top-repos.json", sorted);
     return sorted;
   } catch (err) {
@@ -409,7 +412,7 @@ export async function fetchRepoActivity(): Promise<GitHubRepoActivity[]> {
 
   try {
     const repos = await fetchAllRepos();
-    const topRepos = repos.sort((a, b) => b.stars - a.stars).slice(0, 5);
+    const topRepos = [...repos].sort((a, b) => b.stars - a.stars).slice(0, 5);
 
     const activity = await Promise.all(
       topRepos.map(async (repo) => {
@@ -456,14 +459,15 @@ export function deriveWeeklyPattern(
     }
   }
 
+  // GitHub REST /stats/commit_activity starts each week's `days` array on Sunday (index 0).
   return {
-    mon: dayTotals[0],
-    tue: dayTotals[1],
-    wed: dayTotals[2],
-    thu: dayTotals[3],
-    fri: dayTotals[4],
-    sat: dayTotals[5],
-    sun: dayTotals[6],
+    sun: dayTotals[0],
+    mon: dayTotals[1],
+    tue: dayTotals[2],
+    wed: dayTotals[3],
+    thu: dayTotals[4],
+    fri: dayTotals[5],
+    sat: dayTotals[6],
   };
 }
 
@@ -492,10 +496,10 @@ export function deriveMetrics(
       }
 
       const date = new Date(day.date);
-      const dayName = dayNames[date.getDay()];
+      const dayName = dayNames[date.getUTCDay()];
       dayCounts[dayName] = (dayCounts[dayName] ?? 0) + day.count;
 
-      const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
+      const monthKey = `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
       monthCounts[monthKey] = (monthCounts[monthKey] ?? 0) + day.count;
     }
   }
@@ -519,12 +523,13 @@ export function deriveMetrics(
 }
 
 export async function fetchAllGitHubData(): Promise<GitHubData> {
+  // Populate all-repos cache once before parallel consumers read it.
+  const allRepos = await fetchAllRepos();
   const [
     pinned_repos,
     languages,
     commit_activity,
     contributions,
-    allRepos,
     top_repos,
     repo_activity,
   ] = await Promise.all([
@@ -532,7 +537,6 @@ export async function fetchAllGitHubData(): Promise<GitHubData> {
     fetchLanguages(),
     fetchCommitActivity(),
     fetchContributions(),
-    fetchAllRepos(),
     fetchTopRepos(),
     fetchRepoActivity(),
   ]);

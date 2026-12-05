@@ -110,7 +110,7 @@ export default function HyperbolicGoL({ compact }: { compact?: boolean }) {
   const genRef = useRef(0);
   const gridRef = useRef<boolean[]>(makePattern("random"));
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   useEffect(() => {
     pausedRef.current = paused;

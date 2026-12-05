@@ -259,7 +259,7 @@ export default function BezierPlayground({ compact }: { compact?: boolean }) {
   const pointsRef = useRef<Point[]>([]);
   pointsRef.current = points;
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const drawFrame = useCallback(() => {
     const canvas = canvasRef.current;

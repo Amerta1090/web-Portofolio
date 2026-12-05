@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import AssistantBot from "./AssistantBot";
 
 // Replace motion/react with plain passthrough components so AnimatePresence
@@ -42,6 +42,10 @@ function setReducedMotion(matches: boolean) {
 }
 
 describe("AssistantBot", () => {
+  beforeAll(async () => {
+    await import("./AssistantBotDrawer");
+  });
+
   beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     window.history.replaceState({}, "", "/");
@@ -63,7 +67,7 @@ describe("AssistantBot", () => {
     const user = userEvent.setup();
     render(<AssistantBot />);
     await user.click(screen.getByLabelText("Buka assistant detAIministic"));
-    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(await screen.findByRole("dialog")).toBeTruthy();
     expect(screen.getByText("detAIministic assistant")).toBeTruthy();
     expect(screen.getByText(/deterministic · no LLM/)).toBeTruthy();
   });
@@ -72,7 +76,7 @@ describe("AssistantBot", () => {
     const user = userEvent.setup();
     render(<AssistantBot />);
     await user.click(screen.getByLabelText("Buka assistant detAIministic"));
-    const dialog = screen.getByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
     // At least the skills chip text should be present.
     const chip = within(dialog)
       .getAllByRole("button")
@@ -85,7 +89,7 @@ describe("AssistantBot", () => {
     render(<AssistantBot />);
     await user.click(screen.getByLabelText("Buka assistant detAIministic"));
 
-    const input = screen.getByLabelText("Pesan ke assistant");
+    const input = await screen.findByLabelText("Pesan ke assistant");
     await user.type(input, "skill apa saja?{Enter}");
 
     // User message bubble appears.
@@ -101,7 +105,7 @@ describe("AssistantBot", () => {
     render(<AssistantBot />);
     await user.click(screen.getByLabelText("Buka assistant detAIministic"));
 
-    const dialog = screen.getByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
     const chip = within(dialog)
       .getAllByRole("button")
       .find((b) => /skill/i.test(b.textContent ?? ""));
@@ -117,7 +121,7 @@ describe("AssistantBot", () => {
     render(<AssistantBot />);
     await user.click(screen.getByLabelText("Buka assistant detAIministic"));
 
-    const input = screen.getByLabelText("Pesan ke assistant");
+    const input = await screen.findByLabelText("Pesan ke assistant");
     await user.type(input, "halo{Enter}");
     expect(screen.getAllByRole("status").length).toBeGreaterThan(0);
 
@@ -129,7 +133,7 @@ describe("AssistantBot", () => {
     const user = userEvent.setup();
     render(<AssistantBot />);
     await user.click(screen.getByLabelText("Buka assistant detAIministic"));
-    const dialog = screen.getByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
     expect(dialog).toBeTruthy();
     const closeBtn = within(dialog)
       .getAllByRole("button")
@@ -143,7 +147,7 @@ describe("AssistantBot", () => {
     const user = userEvent.setup();
     render(<AssistantBot />);
     await user.click(screen.getByLabelText("Buka assistant detAIministic"));
-    await user.click(screen.getByLabelText("Buka engine"));
+    await user.click(await screen.findByLabelText("Buka engine"));
 
     expect(screen.getByText("Cara kerja engine")).toBeTruthy();
     expect(screen.getByText(/100% deterministik/i)).toBeTruthy();
@@ -157,7 +161,7 @@ describe("AssistantBot", () => {
     const user = userEvent.setup();
     render(<AssistantBot />);
     await user.click(screen.getByLabelText("Buka assistant detAIministic"));
-    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(await screen.findByRole("dialog")).toBeTruthy();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
   });

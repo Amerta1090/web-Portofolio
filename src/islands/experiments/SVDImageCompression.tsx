@@ -50,7 +50,7 @@ export default function SVDImageCompression({ compact }: Props) {
   const animDirRef = useRef(1); // direction for sweep
   const autoRankRef = useRef(rank);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   useEffect(() => {
     rankRef.current = rank;

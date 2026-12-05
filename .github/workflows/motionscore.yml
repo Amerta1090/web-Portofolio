@@ -14,5 +14,5 @@ jobs:
         with:
           pages: |
             /
-            /gallery
-            /observatory
+            /lab
+            /data

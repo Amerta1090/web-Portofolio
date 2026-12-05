@@ -486,10 +486,3 @@ if (errors > 0) {
 } else {
   console.log("OK: All data files validated");
 }
-
-if (errors > 0) {
-  console.error(`\nFAILED: ${errors} validation error(s) found`);
-  process.exit(1);
-} else {
-  console.log("OK: All data files validated");
-}

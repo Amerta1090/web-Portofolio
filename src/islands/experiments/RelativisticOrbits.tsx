@@ -214,7 +214,7 @@ export default function RelativisticOrbits({ compact }: { compact?: boolean }) {
   const prevGrVr = useRef(0);
   const absorbedRef = useRef(false);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const [mass, setMass] = useState(1);
   const [speed, setSpeed] = useState(5);

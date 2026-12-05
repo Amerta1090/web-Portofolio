@@ -111,7 +111,7 @@ export default function StrangeAttractorZoo({ compact }: { compact?: boolean }) 
   const paramsRef = useRef(params);
   const sensRef = useRef(sensitivity);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   useEffect(() => { typeRef.current = type; }, [type]);
   useEffect(() => { paramsRef.current = params; }, [params]);

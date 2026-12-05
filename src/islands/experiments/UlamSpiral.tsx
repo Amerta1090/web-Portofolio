@@ -83,7 +83,7 @@ export default function UlamSpiral({ compact }: { compact?: boolean }) {
   });
   const primesCacheRef = useRef<boolean[]>([]);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const [stats, setStats] = useState({ primesShown: 0, density: 0, largestPrime: 0 });
 

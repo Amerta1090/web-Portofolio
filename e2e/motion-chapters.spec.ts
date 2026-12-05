@@ -168,27 +168,6 @@ test.describe("reduced motion is a real off switch", () => {
     expect(chapter.head?.animationName).toBe("reveal-fade-up");
     expect(chapter.body?.animationName).toBe("reveal-fade-up-body");
   });
-
-  test("reduced data: static content where the engine supports the query", async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-    const page = await context.newPage();
-    const cdp = await context.newCDPSession(page);
-    await cdp.send("Emulation.setEmulatedMedia", {
-      features: [{ name: "prefers-reduced-data", value: "reduce" }],
-    });
-    await page.goto("/", { waitUntil: "load" });
-    const matches = await page.evaluate(() => matchMedia("(prefers-reduced-data: reduce)").matches);
-
-    // Chromium (the only engine this suite runs) does not implement the query,
-    // so the equivalent static path cannot be observed here. Skip honestly and
-    // let the source guard hold the CSS rule in place.
-    test.skip(matches === false, "Chromium does not emulate prefers-reduced-data");
-
-    const chapter = await beats(page, "contact");
-    expect(chapter.head?.animationName).toBe("none");
-    expect(chapter.body?.animationName).toBe("none");
-    await context.close();
-  });
 });
 
 test.describe("scroll progress bar (MOTION-01)", () => {

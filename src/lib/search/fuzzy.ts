@@ -64,22 +64,22 @@ export function bestWindowDistance(query: string, text: string, maxErrors: numbe
     return d <= maxErrors ? d : -1;
   }
   let best = EMPTY_WINDOW_ERROR;
-  const windowLen = Math.min(text.length, q + maxErrors);
-  for (let start = 0; start + windowLen <= text.length; start++) {
-    const window = text.slice(start, start + windowLen);
-    const d = editDistance(query, window);
-    if (d < best) best = d;
+  const maxLen = Math.min(text.length, q + maxErrors);
+  const minLen = Math.max(1, q - maxErrors);
+  for (let windowLen = q; windowLen <= maxLen; windowLen++) {
+    for (let start = 0; start + windowLen <= text.length; start++) {
+      const d = editDistance(query, text.slice(start, start + windowLen));
+      if (d < best) best = d;
+      if (best === 0) return 0;
+    }
   }
-  if (best > maxErrors) return -1;
-  // Also allow shorter window when query is close to end
-  for (let start = Math.max(0, text.length - q - maxErrors); start < text.length; start++) {
-    const window = text.slice(start);
-    if (window.length < q) {
-      const d = editDistance(query, window);
+  for (let windowLen = minLen; windowLen < q; windowLen++) {
+    for (let start = 0; start + windowLen <= text.length; start++) {
+      const d = editDistance(query, text.slice(start, start + windowLen));
       if (d < best) best = d;
     }
   }
-  return best;
+  return best <= maxErrors ? best : -1;
 }
 
 // Returns a 0..1 similarity for `text` given `query`, or null if below budget.
@@ -96,9 +96,6 @@ export function fuzzyMatch(query: string, text: string, opts: FuzzyOptions = {})
     const offsetPenalty = Math.min(0.3, (exactIdx / Math.max(1, t.length)) * 0.3);
     return Number((1 - offsetPenalty).toFixed(4));
   }
-
-  // Prefix match (query is a prefix): strong score.
-  if (t.startsWith(q)) return 0.96;
 
   // Fuzzy via best-window edit distance.
   const dist = bestWindowDistance(q, t, maxErrors);
@@ -147,15 +144,6 @@ export interface SearchIndexOptions {
 
 export const DEFAULT_WEIGHTS = { title: 1.0, keyword: 0.6, description: 0.35 };
 
-function tokenFieldScore(
-  token: string,
-  title: string,
-  keywords: string[],
-  description: string,
-): { score: number; matchedBy: "title" | "keyword" | "description" } | null {
-  return fieldScore(token, title, keywords, description);
-}
-
 export function searchIndex<T extends WeightedLite>(
   query: string,
   items: T[],
@@ -175,7 +163,7 @@ export function searchIndex<T extends WeightedLite>(
     let bestField: "title" | "keyword" | "description" = "description";
 
     for (const token of tokens) {
-      const field = tokenFieldScore(token, item.title, item.keywords, item.description);
+      const field = fieldScore(token, item.title, item.keywords, item.description);
       if (!field) {
         allMatched = false;
         break;
@@ -188,6 +176,7 @@ export function searchIndex<T extends WeightedLite>(
             : weights.description;
       total += field.score * weight;
       if (field.matchedBy === "title") bestField = "title";
+      else if (field.matchedBy === "keyword" && bestField !== "title") bestField = "keyword";
     }
 
     if (!allMatched) continue;

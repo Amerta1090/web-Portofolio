@@ -160,7 +160,18 @@ export default function FractalExplorer({ compact }: { compact?: boolean }) {
   const [cursorMode, setCursorMode] = useState<"pan" | "zoom">("pan");
   const [supportsGL, setSupportsGL] = useState(true);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
+  const controlsRef = useRef({ fractalType, palIdx, palShift, morphing, morphSpeed, maxIter });
+  controlsRef.current = { fractalType, palIdx, palShift, morphing, morphSpeed, maxIter };
+  const lastZoomLabelRef = useRef("1.0");
+
+  // Only lose WebGL context on actual unmount, never on scroll/tab pause.
+  useEffect(() => {
+    return () => {
+      const ext = glRef.current?.getExtension("WEBGL_lose_context");
+      if (ext) ext.loseContext();
+    };
+  }, []);
 
   useEffect(() => {
     if (guard.paused) return; // off-screen / tab hidden / reduced-motion → hentikan loop
@@ -235,9 +246,10 @@ export default function FractalExplorer({ compact }: { compact?: boolean }) {
 
       timeRef.current = now / 1000;
 
-      if (morphing && fractalType === 1) {
-        const speed = morphSpeed * 0.15;
-        const angle = now / 1000 * speed;
+      const ctrl = controlsRef.current;
+      if (ctrl.morphing && ctrl.fractalType === 1) {
+        const speed = ctrl.morphSpeed * 0.15;
+        const angle = (now / 1000) * speed;
         const r = 0.6;
         const jx = Math.cos(angle) * r;
         const jy = Math.sin(angle) * r;
@@ -246,13 +258,13 @@ export default function FractalExplorer({ compact }: { compact?: boolean }) {
         setJuliaIm(Math.round(jy * 100) / 100);
       }
 
-      const pal = PALETTES[palIdx];
-      const shift = palShift * 0.01;
+      const pal = PALETTES[ctrl.palIdx];
+      const shift = ctrl.palShift * 0.01;
       gl.uniform2f(uRes, w, h);
       gl.uniform2f(uCenter, centerRef.current.x, centerRef.current.y);
       gl.uniform1f(uZoom, zoomRef.current);
       gl.uniform1f(uMaxIter, iterRef.current);
-      gl.uniform1i(uType, fractalType);
+      gl.uniform1i(uType, ctrl.fractalType);
       gl.uniform2f(uJuliaC, juliaCRef.current.x, juliaCRef.current.y);
       gl.uniform3f(uPalA, pal.a[0], pal.a[1], pal.a[2]);
       gl.uniform3f(uPalB, pal.b[0], pal.b[1], pal.b[2]);
@@ -262,9 +274,14 @@ export default function FractalExplorer({ compact }: { compact?: boolean }) {
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-      setZoomDisplay(zoomRef.current < 0.0001
-        ? `${(1 / zoomRef.current).toFixed(0)}x`
-        : `${(1 / zoomRef.current).toFixed(1)}x`);
+      const nextZoomLabel =
+        zoomRef.current < 0.0001
+          ? `${(1 / zoomRef.current).toFixed(0)}x`
+          : `${(1 / zoomRef.current).toFixed(1)}x`;
+      if (nextZoomLabel !== lastZoomLabelRef.current) {
+        lastZoomLabelRef.current = nextZoomLabel;
+        setZoomDisplay(nextZoomLabel);
+      }
 
       rafRef.current = requestAnimationFrame(render);
     }
@@ -278,8 +295,6 @@ export default function FractalExplorer({ compact }: { compact?: boolean }) {
       runningRef.current = false;
       cancelAnimationFrame(rafRef.current);
       ro.disconnect();
-      const ext = gl.getExtension("WEBGL_lose_context");
-      if (ext) ext.loseContext();
     };
   }, [compact, guard.paused]);
 

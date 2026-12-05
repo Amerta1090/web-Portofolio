@@ -160,7 +160,7 @@ export default function SpringPhysics({ compact }: { compact?: boolean }) {
   useEffect(() => { stiffnessRef.current = stiffness; }, [stiffness]);
   useEffect(() => { pausedRef.current = paused; }, [paused]);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const applyPreset = useCallback((preset: string) => {
     const container = containerRef.current;

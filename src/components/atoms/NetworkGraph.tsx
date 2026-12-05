@@ -132,10 +132,16 @@ export default function NetworkGraph({
 
     svg.call(zoomBehavior).on("dblclick.zoom", null);
 
+    const hashSeed = (s: string) => {
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+      return ((h >>> 0) % 1000) / 1000;
+    };
+
     const simNodes: SimNode[] = propNodes.map((n) => ({
       ...n,
-      x: width / 2 + (Math.random() - 0.5) * width * 0.5,
-      y: height / 2 + (Math.random() - 0.5) * height * 0.5,
+      x: width / 2 + (hashSeed(n.id + ":x") - 0.5) * width * 0.5,
+      y: height / 2 + (hashSeed(n.id + ":y") - 0.5) * height * 0.5,
     }));
 
     const nodeMap = new Map(simNodes.map((n) => [n.id, n]));
@@ -224,9 +230,10 @@ export default function NetworkGraph({
             node.id === d.id || connectedIds.has(node.id) ? 1 : 0.15,
           );
 
+        const dur = prefersReduced ? 0 : 200;
         linkGroup
           .transition()
-          .duration(200)
+          .duration(dur)
           .attr("opacity", (l: SimLink) => {
             const src = l.source as SimNode;
             const tgt = l.target as SimNode;
@@ -236,26 +243,33 @@ export default function NetworkGraph({
         circleGroup
           .filter((node: SimNode) => node.id === d.id)
           .transition()
-          .duration(200)
+          .duration(dur)
           .attr("stroke-width", 3);
 
         tooltipEl
           .style("opacity", 1)
           .style("left", `${event.offsetX + 12}px`)
           .style("top", `${event.offsetY + 12}px`)
-          .html(`
-            <div style="font-weight:600;margin-bottom:2px">${d.label}</div>
-            ${d.group ? `<div style="opacity:0.7">${d.group}</div>` : ""}
-            <div style="opacity:0.5;font-size:10px;margin-top:2px">${connectedLinks.length} connection${connectedLinks.length !== 1 ? "s" : ""}</div>
-          `);
+          .text("");
+        tooltipEl.append("div").style("font-weight", "600").style("margin-bottom", "2px").text(d.label);
+        if (d.group) {
+          tooltipEl.append("div").style("opacity", "0.7").text(d.group);
+        }
+        tooltipEl
+          .append("div")
+          .style("opacity", "0.5")
+          .style("font-size", "10px")
+          .style("margin-top", "2px")
+          .text(`${connectedLinks.length} connection${connectedLinks.length !== 1 ? "s" : ""}`);
       })
       .on("mousemove", (event: MouseEvent) => {
         tooltipEl.style("left", `${event.offsetX + 12}px`).style("top", `${event.offsetY + 12}px`);
       })
       .on("mouseleave", () => {
-        nodeGroup.transition().duration(300).attr("opacity", 1);
-        linkGroup.transition().duration(300).attr("opacity", 1);
-        circleGroup.transition().duration(200).attr("stroke-width", 1.5);
+        const dur = prefersReduced ? 0 : 300;
+        nodeGroup.transition().duration(dur).attr("opacity", 1);
+        linkGroup.transition().duration(dur).attr("opacity", 1);
+        circleGroup.transition().duration(prefersReduced ? 0 : 200).attr("stroke-width", 1.5);
         tooltipEl.style("opacity", 0);
       });
 
@@ -271,7 +285,7 @@ export default function NetworkGraph({
       .force("collision", forceCollide().radius(30))
       .alphaDecay(0.02);
 
-    simulation.on("tick", () => {
+    const renderPositions = () => {
       linkGroup
         .attr("x1", (d) => (d.source as SimNode).x!)
         .attr("y1", (d) => (d.source as SimNode).y!)
@@ -279,7 +293,15 @@ export default function NetworkGraph({
         .attr("y2", (d) => (d.target as SimNode).y!);
 
       nodeGroup.attr("transform", (d: SimNode) => `translate(${d.x},${d.y})`);
-    });
+    };
+
+    if (prefersReduced) {
+      simulation.stop();
+      for (let i = 0; i < 120; i++) simulation.tick();
+      renderPositions();
+    } else {
+      simulation.on("tick", renderPositions);
+    }
 
     simulationRef.current = simulation;
 

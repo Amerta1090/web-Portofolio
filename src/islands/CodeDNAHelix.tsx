@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import ChartDataTable from "../components/atoms/ChartDataTable";
 import ErrorBoundary from "../components/atoms/ErrorBoundary";
 import { ScrollTrigger, gsap } from "../lib/gsap";
+import { getLangColor } from "../lib/lang-colors";
 import { useHydratedReducedMotion } from "../lib/useHydratedReducedMotion";
 import { useRafGuard } from "../lib/useRafGuard";
 import type { GitHubData } from "../types/github";
@@ -10,36 +11,8 @@ interface Props {
   gitHubData: GitHubData;
 }
 
-const LANG_COLORS: Record<string, string> = {
-  "Jupyter Notebook": "#DA5B0B",
-  Java: "#B07219",
-  TypeScript: "#3178C6",
-  Kotlin: "#A97BFF",
-  HTML: "#E34F26",
-  Python: "#3572A5",
-  JavaScript: "#F7DF1E",
-  Astro: "#FF5A03",
-  CSS: "#563D7C",
-  Makefile: "#427819",
-  Go: "#00ADD8",
-  Rust: "#DEA584",
-  Swift: "#F05138",
-  Ruby: "#CC342D",
-  "C++": "#F34B7D",
-  C: "#555555",
-  "C#": "#178600",
-  PHP: "#4F5D95",
-  Scala: "#C22D40",
-  Shell: "#89E051",
-};
-
-const DEFAULT_COLOR = "#6b7280";
 const TOP_LANGS = 6;
 const NUM_RUNGS = 24;
-
-function getLangColor(lang: string): string {
-  return LANG_COLORS[lang] ?? DEFAULT_COLOR;
-}
 
 function getSignatureLabel(data: GitHubData): string {
   const topLang = data.languages[0]?.language ?? "Code";
@@ -258,6 +231,12 @@ export default function CodeDNAHelix({ gitHubData }: Props) {
               <p className="mt-6 text-xs text-text-secondary/40 italic max-w-sm mx-auto leading-relaxed">
                 {signature}
               </p>
+              <ChartDataTable
+                id="codedna-languages"
+                caption="Repository language breakdown by share"
+                headers={["Language", "Share"]}
+                rows={topLangs.map((l) => [l.language, `${l.percentage}%`])}
+              />
             </>
           ) : (
             <p className="text-sm text-text-secondary/40">No language data available</p>

@@ -126,7 +126,7 @@ export default function LanguageNebula({ languages, allRepos }: Props) {
           >
             <defs>
               {COLORS.slice(0, languages.length).map((_, i) => (
-                <filter key={`glow-${i}`}>
+                <filter key={`glow-${i}`} id={`glow-${i}`}>
                   <feGaussianBlur stdDeviation="2.5" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />

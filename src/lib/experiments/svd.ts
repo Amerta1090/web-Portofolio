@@ -24,7 +24,7 @@ export function symmetricEig(A: number[][]): { eigenvalues: number[]; eigenvecto
         if (absVal < tol) continue;
 
         const alpha = (B[q][q] - B[p][p]) / (2 * B[p][q] + 1e-30);
-        const t = Math.sign(alpha) / (Math.abs(alpha) + Math.sqrt(1 + alpha * alpha));
+        const t = (alpha >= 0 ? 1 : -1) / (Math.abs(alpha) + Math.sqrt(1 + alpha * alpha));
         const c = 1 / Math.sqrt(1 + t * t);
         const s = t * c;
 

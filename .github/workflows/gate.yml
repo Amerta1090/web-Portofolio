@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: gate-${{ github.ref }}
+  group: gate-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:

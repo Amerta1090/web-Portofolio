@@ -36,7 +36,7 @@ export default function AudioVisualizer({ compact }: { compact?: boolean }) {
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   const initAudio = useCallback(() => {
     if (audioCtxRef.current) return;

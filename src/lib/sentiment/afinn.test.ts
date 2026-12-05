@@ -55,15 +55,16 @@ describe("sentiment/afinn", () => {
       expect(r.count).toBe(3);
     });
 
-    it("computes avg clamped to -1..1", () => {
-      const r = score("good good");
-      expect(r.avg).toBeCloseTo(1, 4);
+    it("computes normalized avg in -1..1 without saturating weak words", () => {
+      const weak = score("good good"); // good = +1 => 1/5 = 0.2
+      const strong = score("amazing amazing"); // amazing = +5 => 5/5 = 1.0
+      expect(weak.avg).toBeCloseTo(0.2, 4);
+      expect(strong.avg).toBeCloseTo(1, 4);
     });
 
-    it("avg for mixed is the mean of scored words", () => {
-      const r = score("good bad");
-      // 1 + (-3) = -2 over 2 words => -1 anyway (mean -1)
-      expect(r.avg).toBeCloseTo(-1, 4);
+    it("avg for mixed is normalized mean of scored words", () => {
+      const r = score("good bad"); // (3 + (-3)) / (2 * 5) = 0
+      expect(r.avg).toBeCloseTo((AFINN.good + AFINN.bad) / 10, 4);
       expect(r.count).toBe(2);
     });
 

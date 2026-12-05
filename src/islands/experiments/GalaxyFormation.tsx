@@ -181,7 +181,7 @@ export default function GalaxyFormation({ compact }: { compact?: boolean }) {
   const speedRef = useRef(speed);
   const pausedRef = useRef(paused);
 
-  const guard = useRafGuard(containerRef);
+  const guard = useRafGuard(containerRef, Boolean(compact));
 
   useEffect(() => {
     dmRef.current = dmFraction;

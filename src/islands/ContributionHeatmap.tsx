@@ -71,9 +71,9 @@ export default function ContributionHeatmap({ data, longestStreak = 0 }: Props) 
               style={{ width: `${data.weeks.length * (CELL_SIZE + CELL_GAP)}px` }}
             >
               <div className="flex flex-col gap-0.5 pr-1 pt-2 shrink-0">
-                {DAY_LABELS.map((day) => (
+                {DAY_LABELS.map((day, idx) => (
                   <div
-                    key={day}
+                    key={idx}
                     className="text-[10px] text-text-secondary/60 leading-none"
                     style={{ height: CELL_SIZE }}
                   >
@@ -178,9 +178,9 @@ export default function ContributionHeatmap({ data, longestStreak = 0 }: Props) 
               style={{ width: `${data.weeks.length * (CELL_SIZE + CELL_GAP)}px` }}
             >
               <div className="flex flex-col gap-0.5 pr-1 pt-2 shrink-0">
-                {DAY_LABELS.map((day) => (
+                {DAY_LABELS.map((day, idx) => (
                   <div
-                    key={day}
+                    key={idx}
                     className="text-[10px] text-text-secondary/60 leading-none"
                     style={{ height: CELL_SIZE }}
                   >
@@ -260,9 +260,9 @@ export default function ContributionHeatmap({ data, longestStreak = 0 }: Props) 
             style={{ width: `${data.weeks.length * (CELL_SIZE + CELL_GAP)}px` }}
           >
             <div className="flex flex-col gap-0.5 pr-1 pt-2 shrink-0">
-              {DAY_LABELS.map((day) => (
+              {DAY_LABELS.map((day, idx) => (
                 <div
-                  key={day}
+                  key={idx}
                   className="text-[10px] text-text-secondary/60 leading-none"
                   style={{ height: CELL_SIZE }}
                 >

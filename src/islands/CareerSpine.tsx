@@ -345,7 +345,7 @@ export default function CareerSpine() {
       node.scrollIntoView({ block: "start", behavior: "auto" });
       setActiveIndex(index);
       markActive(entry.year);
-      window.history.replaceState(null, "", yearAnchor(entry.year));
+      window.history.replaceState(window.history.state, "", yearAnchor(entry.year));
       setStatus(jumpAnnouncement(entry));
     },
     [years, markActive],

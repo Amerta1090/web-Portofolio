@@ -96,7 +96,6 @@
   --accent-rgb: var(--color-brand-rgb);
   --accent-muted: var(--color-brand-muted);
   --accent-muted-rgb: var(--color-brand-muted-rgb);
-  --accent-glow: rgba(var(--accent-rgb), 0.15);
   --accent-warm: var(--color-brand-warm);
   --accent-warm-rgb: var(--color-brand-warm-rgb);
   --border: var(--color-border);
@@ -177,7 +176,6 @@
   --accent-rgb: var(--color-brand-rgb);
   --accent-muted: var(--color-brand-muted);
   --accent-muted-rgb: var(--color-brand-muted-rgb);
-  --accent-glow: rgba(var(--color-brand-rgb), 0.3);
   --accent-warm: var(--color-brand-warm);
   --accent-warm-rgb: var(--color-brand-warm-rgb);
   --border: var(--color-border);
