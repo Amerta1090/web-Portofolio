@@ -7,13 +7,12 @@ Stack: Astro 6 + React 18 islands + Tailwind + `motion` + GSAP + D3 + Three/R3F 
 
 ## Current state
 - Active programme: **Motion Programme** (`docs/motion/`). Last done: **MOTION-09** (2026-12-05, full QA & budget sweep: 336/336 E2E runnable passed, MotionScore S-tier 87/100 0 D/F, review-skill fixes on `CodeDNAHelix`/`Contact`/`CreativeLabTeaser`). Next: **MOTION-16** (rating gate KKM 8.5), then 23 → 10.
-- Baselines today: unit 1,162 tests · `check:types` 89 errors / 64 warnings · `biome check .` 180 errors (tracked files only, deterministic — no A/B needed) · build 73 pages · `/` payload 150.4 / 171.1 / 30.4 KB (initial / reachable / html gz) · islands on `/` 7 · scroll listeners on `/` 7 / 8 · `idleFpsAtTop` 0.
+- Baselines today: unit 1,135 tests · `check:types` 89 errors / 64 warnings · `biome check .` 180 errors (tracked files only, deterministic — no A/B needed) · build 73 pages · `/` payload 133.1 / 164.1 / 30.3 KB (initial / reachable / html gz) · islands on `/` 7 · scroll listeners on `/` 7 / 8 · `idleFpsAtTop` 0.
 
-## Verification contract
-- **Batch 3–5 tasks per pass**, then `bun run gate:fast` (~2 min: `vitest --changed` + `check:types`). A red gate stops the batch.
-- `bun run gate:full` once before committing (`--changed` selects nothing after a commit).
-- E2E: run **only the specs the change touches** (owner policy): `bunx playwright test e2e/<spec> --workers=1`, with `bun run serve &` on `[::1]:4321` (otherwise Playwright rebuilds first: `build:fast` ≈ 35 s).
-- `bun run gate:sprint` (build + `check:links` + full e2e) runs **once at sprint close or in CI** (`.github/workflows/gate.yml`), never per task.
+## Verification contract (CI-first — offload heavy compute to GitHub Actions)
+- **Local (lightweight only, 4-core/3 GB box):** batch 3–5 tasks, then `bun run gate:fast` (`vitest --changed` + `check:types`). A red gate stops the batch. Avoid running full `vitest run`, `astro build`, or Playwright locally unless actively debugging a failing spec.
+- **Offloaded to GitHub Actions (`.github/workflows/gate.yml`):** push your sprint branch (or `main`) and watch with `gh run watch`. CI runs `fast` (`validate-data` + `gate:full`), `build` (`build:fast` + `check:links` + `measure:routes` in Job Summary), and `e2e` (3 parallel Playwright shards) on 16 GB runners.
+- **Targeted local E2E (debugging only):** run **only the failing spec** (`bunx playwright test e2e/<spec> --workers=1`), with `bun run serve &` on `[::1]:4321`.
 - Mutation proof: `bun scripts/mutate.mjs --file <f> --from <a> --to <b> --run "<cmd>"` (backup → patch → run → restore → md5 check, one command). Expect red; a green mutation means the guard is dead.
 - `check:types` = `astro check` vs `scripts/astro-baseline.json` (multiset `file|kind|ts-code`). `bun run check:types:update` only when a change legitimately moves diagnostics.
 - **Gates**: unit · `check:types` · `validate-data` · build page count · `check:links` · payload per route (`measure:routes`) · scroll-listener count · MotionScore tier D/F.

@@ -17,7 +17,9 @@ export default defineConfig({
     // first and the build must not run `fetch-data` (network + a token, and a
     // dataset that changes daily — a gate whose inputs move cannot report a
     // regression). Production deploys still use `bun run build`.
-    command: "bun run build:fast && bunx astro preview --port 4321",
+    command: process.env.PLAYWRIGHT_SKIP_BUILD
+      ? "bunx astro preview --port 4321"
+      : "bun run build:fast && bunx astro preview --port 4321",
     port: 4321,
     reuseExistingServer: !process.env.CI,
     // `build:fast` measured 32–37 s on this 4-core/3 GB box (72 pages,
