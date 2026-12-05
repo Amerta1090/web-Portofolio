@@ -4,21 +4,13 @@ import { Rss } from "lucide-react";
 import { Tag } from "../../components/atoms/Tag.tsx";
 import Section from "../../components/molecules/Section.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatBlogDate as formatDate, readingTime } from "../../lib/blog";
 
 const posts = await getCollection("blog", ({ data }) => !data.draft);
 posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 
 const [featured, ...rest] = posts;
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-}
-
-function readingTime(body: string): number {
-  const words = body.trim().split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 200));
-}
 ---
 
 <BaseLayout title="Blog — Abdul Majid Ridwan Tyastonoatmaja" description="Technical writing on ML, IoT, MLOps, and full-stack development." canonicalUrl="https://portfolio.abdulmajidr708.workers.dev/blog" ogSlug="blog">

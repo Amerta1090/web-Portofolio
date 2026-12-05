@@ -4,6 +4,7 @@ import { getCollection, render } from "astro:content";
 import { Tag } from "../../components/atoms/Tag.tsx";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BlogLayout from "../../layouts/BlogLayout.astro";
+import { blogTagUrl as tagUrl, formatBlogDate as formatDate, readingTime } from "../../lib/blog";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog", ({ data }) => !data.draft);
@@ -43,19 +44,6 @@ const seriesPosts = post.data.series
 const allSeriesPosts = post.data.series
   ? [post, ...seriesPosts].sort((a, b) => (a.data.seriesOrder ?? 99) - (b.data.seriesOrder ?? 99))
   : [];
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-}
-
-function readingTime(body: string): number {
-  const words = body.trim().split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 200));
-}
-
-function tagUrl(tag: string): string {
-  return `/blog/tag/${tag.replace(/\//g, "~")}`;
-}
 
 const toc = headings
   .filter((h: { depth: number }) => h.depth <= 3)

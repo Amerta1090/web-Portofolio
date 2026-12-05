@@ -1,9 +1,18 @@
 import { Menu } from "lucide-react";
-import React from "react";
-import { GameMenuEngine } from "./GameMenuEngine";
+import React, { Suspense } from "react";
+
+const LazyGameMenuEngine = React.lazy(() =>
+  import("./GameMenuEngine").then((m) => ({ default: m.GameMenuEngine })),
+);
 
 export const GameMenuWrapper: React.FC = () => {
   const [isOpen, setIsOpen] = React.useState(false);
+  const [hasOpened, setHasOpened] = React.useState(false);
+
+  const handleOpen = () => {
+    setHasOpened(true);
+    setIsOpen(true);
+  };
 
   return (
     <>
@@ -17,13 +26,17 @@ export const GameMenuWrapper: React.FC = () => {
         `hidden lg:flex` matches the header's own breakpoint for the desktop nav.
       */}
       <button
-        onClick={() => setIsOpen(true)}
+        onClick={handleOpen}
         className="relative hidden lg:flex items-center justify-center w-10 h-10 bg-bg-tertiary text-text-secondary hover:text-brand transition-colors border border-border rounded-lg"
         aria-label="Open Menu"
       >
         <Menu size={18} />
       </button>
-      <GameMenuEngine isOpen={isOpen} onClose={() => setIsOpen(false)} />
+      {hasOpened && (
+        <Suspense fallback={null}>
+          <LazyGameMenuEngine isOpen={isOpen} onClose={() => setIsOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 };
