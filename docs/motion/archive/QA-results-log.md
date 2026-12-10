@@ -321,3 +321,25 @@ Two harness defects fixed (reduced-motion hydration remount read as `animationNa
 | `measure:runtime` `/data` | `idleFpsAtTop` **74** (non-gated) · `rafCalls` **38 / 438** · scroll **6 / 11** · `rectReads` **0 / 3** |
 | MotionScore `/` | **S-tier (87/100)** — Desktop S (GPU A 127 MB @2x) · Mobile S (GPU B 275 MB @3x) · **0 D/F findings** |
 | E2E full (`--workers=1`) | **336 / 336 runnable passed**, 1 skipped (`prefers-reduced-data` Chromium limitation) |
+
+
+---
+
+## MOTION-16 — Rating gate (KKM 8.5) (2026-12-10)
+
+| Gate | Result |
+| --- | --- |
+| `validate-data` | OK — GitHub cache non-degenerate |
+| Build | 73 pages (`bun run build:fast`) |
+| `check:links` | 1,789 same-site links across 74 pages, 0 broken |
+| `measure:routes` `/` | initial **103.3** / reachable **165.8** / html **30.4 KB**; islands **7 (3e/4d)** |
+| `measure:routes` `/work/ai-quranic-tafsir` | initial **101.5** / reachable **147.0** / html **18.6 KB**; islands **3 (2e/1d)** |
+| `measure:routes` `/lab` | initial **132.4** / reachable **259.1** / html **19.5 KB**; islands **4 (4e/0d)** |
+| `measure:routes` `/data` | initial **107.1** / reachable **491.0** / html **56.5 KB**; islands **8 (3e/5d)** |
+| `measure:routes` `/design` | initial **101.5** / reachable **143.2** / html **22.8 KB**; islands **2 (2e/0d)** |
+| `measure:routes` `/about` | initial **101.5** / reachable **189.9** / html **25.8 KB**; islands **3 (2e/1d)** |
+| `measure:runtime` `/` | `idleFpsAtTop` **0** · `rafCalls` **0 / 1** · scroll **7 / 8** · `rectReads` **0 / 63** |
+| MotionScore `/` (2 runs) | **S-tier 88/100 ×2** (range 87–88) — Desktop S · Mobile S · **0 D/F findings** |
+| Image transfer `/` | **491.4 KB @1440** (hero 437.0 KB ≤ 450 KB) · **117.5 KB @375** (hero 75.9 KB) |
+| Detail pages above-fold | **22 / 22** at 1440×900 and **22 / 22** at 375×812 |
+| Independent rubric (`M16.2`) | **8.75 / 10** four-area (V 7 · A 9 · M 10 · N 9; legacy 3-area **8.65 / 10**) → **PASS (≥ 8.5)** |

@@ -6,7 +6,7 @@ Stack: Astro 6 + React 18 islands + Tailwind + `motion` + GSAP + D3 + Three/R3F 
 **Read next, only when needed:** `ARCHITECTURE.md` (where code lives) · `prompt.txt` (active sprint; untracked) · `docs/motion/STATUS.md` (programme state) · `docs/lessons/` (history, by topic).
 
 ## Current state
-- Active programme: **Motion Programme** (`docs/motion/`). Last done: **MOTION-09** (2026-12-05, full QA & budget sweep: 336/336 E2E runnable passed, MotionScore S-tier 87/100 0 D/F, review-skill fixes on `CodeDNAHelix`/`Contact`/`CreativeLabTeaser`). Next: **MOTION-16** (rating gate KKM 8.5), then 23 → 10.
+- Active programme: **Motion Programme** (`docs/motion/`). Last done: **MOTION-16** (2026-12-10, independent rating gate **PASS 8.75/10** four-area [V 7 · A 9 · M 10 · N 9; legacy 3-area 8.65/10], MotionScore S-tier 88/100 ×2, 0 D/F). Next: **MOTION-23** (real-people perception validation), then **MOTION-10** (release).
 - Baselines today: unit 1,135 tests · `check:types` 50 errors / 62 warnings · `biome check .` 180 errors (tracked files only, deterministic — no A/B needed) · build 73 pages · `/` payload 103.3 / 165.8 / 30.4 KB (initial / reachable / html gz) · islands on `/` 7 · scroll listeners on `/` 7 / 8 · `idleFpsAtTop` 0.
 
 ## Verification contract (CI-first — offload heavy compute to GitHub Actions)

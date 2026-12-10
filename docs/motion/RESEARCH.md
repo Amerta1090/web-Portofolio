@@ -419,6 +419,23 @@ Computed in OKLCH (`color.py` method recorded in `SESSION_LOG.md`, 2026-10-31):
   themes at the stated lightness. The final pick is a screenshot A/B at 1440
   and 375 in both themes, scored by V3.
 
+### 7.5 Score history & MOTION-16 rating gate (2026-12-10, VERIFIED)
+
+Independent cold-start reviewer (`research` subagent, zero implementation context) scored all 20 criteria from the `.opencode/m16-bundle/` evidence bundle (64 screenshots at 375/1440/2560, `measure:routes`, `measure:runtime`, 2× `MotionScore`, image/provenance/above-fold probes, `inspect.mjs`, `impeccable detect`, and direct source verification).
+
+| Gate | Date | Visual | Assets | Motion | Narrative | 3-Area (§7) | 4-Area (§8.2) | Verdict |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Calibration baseline | 2026-10-31 | 5 | 4 | 6 | 1 | 5.05 | **3.85** | Baseline |
+| **MOTION-16 gate** | **2026-12-10** | **7** | **9** | **10** | **9** | **8.65** | **8.75** | **PASS (≥ 8.5)** |
+
+**Per-criterion breakdown (MOTION-16):**
+- **Visual (7/10):** V1 `1` (hard-coded hex in `Hero.astro`, `Contact.astro`, `RepoGlowCard.tsx`, `RepoPlanet.tsx`) · V2 `2` (Archivo one-family + D-16 mono exception) · V3 `1` (OKLCH scheme + AA tokens pass, but rendered `impeccable` warnings on footer `/40` 2.2:1, `kbd` 4.0:1, `/data` `/70` 4.3:1) · V4 `1` (`/lab` `content-hidden-at-rest`, `/data` `★`, unreasoned hairlines/pills) · V5 `2` (0 overflow across 7 widths, varied layouts).
+- **Assets (9/10):** A1 `2` (22/22 projects accounted for, 0 placeholders) · A2 `2` (hero portrait legible 375→2560) · A3 `2` (`/` 491.4 KB @1440 / 117.5 KB @375, within budget) · A4 `1` (3 `/images/blog/*.svg` served files missing from `ASSETS.md`) · A5 `2` (22/22 detail pages render `[data-project-evidence]` above the fold at 1440 & 375).
+- **Motion (10/10):** M1 `2` · M2 `2` · M3 `2` · M4 `2` · M5 `2` (MotionScore **S-tier 88/100** ×2, 0 D/F; `/` `idleFpsAtTop` 0, `rafCalls` 0/1).
+- **Narrative (9/10):** N1 `2` · N2 `2` · N3 `1` (6 chapters, 9,563 px = 10.63 screens @1440×900 vs ≤ 10) · N4 `2` · N5 `2` (`/design` build-time colophon, 0 page islands).
+
+**Verdict (M16.3):** **PASS** (`8.75 ≥ 8.5`, unrounded). **MOTION-23** unlocked as `READY`. The 5 sub-2 items are non-blocking, in-repo polish notes recorded in `SESSION_LOG.md`.
+
 ## 8. Impression goals, the "guarantee", and the narrative area (2026-10-31)
 
 **Goal (owner's words, translated):** recruiters and fellow developers leave

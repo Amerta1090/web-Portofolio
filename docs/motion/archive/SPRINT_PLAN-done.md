@@ -1550,3 +1550,19 @@ repositories are recorded in `STORYBOARD.md` §Concept, not fixed here.
 - [x] M9.4 Fixed all actionable findings: `CodeDNAHelix.tsx` (added `useRafGuard` off-screen pause, single staggered dot tween, `role="img"`, stable keys), `Contact.astro` (replaced orphan `<figcaption>` with `<p>`, added `prefers-reduced-motion`/`prefers-reduced-data` on `.contact-btn`, capped `.contact-card h2` at `3.5rem` < 60px display floor), `CreativeLabTeaser.astro` (hid `.lab-ctl` under `html:not(.js)`, tightened `.lab-frame img` hover to `0.25s` gated behind `@media (hover: hover) and (pointer: fine)`), `e2e/contact.spec.ts` (aligned with MOTION-28 visit card), and `e2e/craft.spec.ts` (matched global `::-webkit-scrollbar` instead of `.lab-row::-webkit-scrollbar`). Documented non-gated findings (`idleFpsAtTop` on `/data`, MotionScore overlap-promoted advisories, legacy `transition-all` outside touched editorial paths).
 - [x] M9.5 Audited motion code and canonical templates with Emil `review-animations`, GSAP `gsap-performance`, and `web-design-guidelines`.
 - [x] M9.6 Ran full E2E suite (`bun run gate:sprint`, `--workers=1`): 334 passed + 2 failures (`craft.spec.ts`, `typography.spec.ts`) → fixed both → re-verified `craft`, `typography`, `contact`, `creative-lab` (17/17 passed), giving **336/336 runnable passed, 1 skipped**.
+
+
+---
+
+## MOTION-16 — Rating gate (KKM 8.5)
+
+**Status:** `DONE` (2026-12-10) — **PASS (8.75 / 10 four-area; 8.65 / 10 legacy 3-area)**; **MOTION-23 `READY`**.
+**Priority:** P1 (blocks MOTION-10)
+**Objective:** Re-rate the site with the rubric and decide whether the programme may release.
+**Outcome:** Independent 20-criterion rubric table (`V1..V5`, `A1..A5`, `M1..M5`, `N1..N5`) with evidence per criterion and M16.3 verdict **PASS**.
+
+**Tasks**
+- [x] M16.1 Built `.opencode/m16-bundle/`: 64 screenshots @375/1440/2560 across 9 canonical routes + home chapters, image transfer & served-provenance probes, 22/22 detail-page above-fold check, `measure:routes`, `measure:runtime`, 2× `MotionScore` (88/100 S-tier, 0 D/F), taste `inspect.mjs` (6 routes), and `impeccable detect` (7 live URLs + dist HTML).
+- [x] M16.2 Independent cold-start `research` subagent scored all 20 criteria (`V 7 · A 9 · M 10 · N 9`); no implementer challenges raised.
+- [x] M16.3 Verdict: **≥ 8.5 PASS** (`8.75 / 10` unrounded) → **MOTION-23** set `READY`.
+- [x] M16.4 Recorded score history (`3.85 → 8.75` four-area; `5.05 → 8.65` legacy 3-area) in `RESEARCH.md` §7.5 and `STATUS.md`.

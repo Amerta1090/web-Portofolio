@@ -2049,3 +2049,27 @@ Probed all 22 `/work/<slug>` routes at `1440×900` and `375×812` against the MO
 - Full E2E (`bun run gate:sprint`, `--workers=1`): initial run 334 passed / 1 skipped / 2 failed (`craft`, `typography`) → fixed both → re-verified `craft`, `typography`, `contact`, `creative-lab` (**17 / 17 passed**) ⇒ **336 / 336 runnable passed, 1 skipped**.
 
 **Commit:** `motion: MOTION-09 motion QA and budget sweep`.
+
+
+---
+
+## 2026-12-10 — MOTION-16 Rating gate (KKM 8.5)
+
+**Evidence bundle (M16.1, VERIFIED).**
+- Built fresh `dist/` (`bun run build:fast`, 73 pages; `check:links` 1,789 links / 0 broken) and collected `.opencode/m16-bundle/` across all canonical MOTION-18 routes (`/`, `/work`, `/work/treemake-cli-project-scaffolding-tool`, `/work/nyatetduwit-offline-first-personal-finance-pwa`, `/work/ai-quranic-tafsir`, `/data`, `/lab`, `/design`, `/about`):
+  - 64 screenshots at `375×812`, `1440×900`, `2560×1440` + 5 home chapters at 1440.
+  - `measure:routes`: `/` **103.3 / 165.8 / 30.4 KB** (7 islands), `/work/ai-quranic-tafsir` **101.5 / 147.0 / 18.6 KB**, `/lab` **132.4 / 259.1 / 19.5 KB**, `/data` **107.1 / 491.0 / 56.5 KB**, `/design` **101.5 / 143.2 / 22.8 KB** (0 page islands), `/about` **101.5 / 189.9 / 25.8 KB**.
+  - `measure:runtime`: `/` `idleFpsAtTop` **0**, `rafCalls` **0/1**, scroll **7/8**, `rectReads` **0/63**; `/work`, `/work/ai-quranic-tafsir`, `/design` all `0` idle FPS / `0` RAF.
+  - `MotionScore` (2 runs on `/`): **S-tier 88/100** ×2 (range **87–88/100** with MOTION-09), Desktop S / Mobile S, **0 D/F findings** (2 `[HIGH]` overlap-promoted advisories).
+  - Image & geometry probes: `/` transfer **491.4 KB @1440** (hero 437.0 KB ≤ 450 KB) / **117.5 KB @375** (hero 75.9 KB); **22/22** project detail pages render `[data-project-evidence]` above the fold at 1440 & 375; `0` horizontal overflow defects; `0` inline `<html>` colour writes; `/` height **9,563 px** (`10.63` screens @1440×900, 6 chapters).
+  - Taste `inspect.mjs` (6 routes) + `impeccable detect` (7 live URLs + dist HTML).
+
+**Independent scoring & verdict (M16.2–M16.4, VERIFIED).**
+- Cold-start `research` subagent (zero implementation context) scored all 20 criteria (`RESEARCH.md` §7.1 + §8.2):
+  - **Visual 7/10** (`V1 1 · V2 2 · V3 1 · V4 1 · V5 2`) · **Assets 9/10** (`A1 2 · A2 2 · A3 2 · A4 1 · A5 2`) · **Motion 10/10** (`M1 2 · M2 2 · M3 2 · M4 2 · M5 2`) · **Narrative 9/10** (`N1 2 · N2 2 · N3 1 · N4 2 · N5 2`).
+  - **Authoritative 4-area overall:** `0.25×7 + 0.20×9 + 0.25×10 + 0.30×9` = **8.75 / 10** (legacy 3-area **8.65 / 10**; up from 3.85 / 5.05 baseline).
+  - No implementer challenges raised. **M16.3 Verdict: PASS (≥ 8.5)** → **MOTION-23** set `READY`.
+- **Bundle caveat (recorded transparently):** `*-light.jpg` captures rendered dark because `probe-m16-bundle.mjs` set `localStorage["theme-mode"]` instead of the Zustand `theme` store key; light-theme AA contrast was independently verified from `src/styles/theme.css`, `src/lib/design-tokens.test.ts`, and `e2e/palette.spec.ts`.
+- **Non-blocking sub-2 polish notes (all in-repo):** V1 hard-coded hex in `Hero`/`Contact`/`RepoGlowCard`/`RepoPlanet`; V3 rendered AA warnings (`footer /40` 2.2:1, `kbd` 4.0:1, `/data /70` 4.3:1); V4 `/lab` `content-hidden-at-rest`, `/data` `★`, unreasoned hairlines/pills; A4 3 `/images/blog/*.svg` rows missing from `ASSETS.md`; N3 `/` height 9,563 px (10.63 screens vs ≤ 10).
+
+**Commit:** `motion: MOTION-16 rating gate PASS (8.75/10) — MOTION-23 ready`.

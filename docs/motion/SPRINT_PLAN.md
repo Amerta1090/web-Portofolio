@@ -10,53 +10,6 @@ One execution = one sprint. Do not start a second sprint in the same pass.
 
 Completed sprint sections live in `archive/SPRINT_PLAN-done.md`. Find the active one with `grep -n '^## MOTION-' docs/motion/SPRINT_PLAN.md` and read only that section.
 
-## MOTION-16 — Rating gate (KKM 8.5)
-
-**Status:** `READY` (2026-12-05, after MOTION-09 DONE)
-**Priority:** P1 (blocks MOTION-10)
-**Objective:** Re-rate the site with the rubric and decide whether the
-programme may release.
-**Outcome:** A scored rubric with evidence per criterion and one of three
-verdicts.
-
-**Dependencies:** MOTION-09 (final QA numbers). Uses the four-area rubric of
-`RESEARCH.md` §8.2; a PASS here unlocks MOTION-23, not the release.
-
-**Scope:** `RESEARCH.md` §7, screenshots, probes; no product code unless a
-follow-up sprint is created.
-
-**Tasks**
-- [ ] M16.1 Build the evidence bundle: screenshots at 375 / 1440 / 2560 in both
-      themes for `/`, `/projects`, two `/projects/[slug]`, `/work/[slug]`,
-      `/observatory`, `/gallery`; image probe; `measure:routes`;
-      `measure:runtime`; MotionScore range; taste `inspect.mjs` and impeccable
-      `audit` output.
-- [ ] M16.2 Independent scoring: a fresh sub-agent with no implementation
-      context scores all 15 criteria from the rubric and the bundle, citing
-      evidence per score. The implementer may challenge a score only with new
-      evidence, recorded in `SESSION_LOG.md`.
-- [ ] M16.3 Verdict:
-      - **≥ 8.5 — PASS.** Set MOTION-23 `READY`.
-      - **8.0 – 8.49 — ACCEPTED (mentok).** Allowed only if every criterion below
-        2 has a written blocker showing the next point needs work outside the
-        roadmap (e.g. no owned evidence exists for a project, GPU floor is
-        environmental). Then MOTION-23 `READY`.
-      - **< 8.0, or 8.0–8.49 without written blockers — LOOP.** Create
-        loop sprints `MOTION-L1`, `-L2`, … one per lowest-scoring criterion (objective = that
-        criterion's "2" anchor), set the first `READY`, and add a fresh
-        MOTION-16 re-run after them. After two loops below 8.0, stop and ask the
-        user before adding more.
-- [ ] M16.4 Record the score history (today 5.05 → each gate) in
-      `RESEARCH.md` §7 and `STATUS.md`.
-
-**Acceptance criteria**
-- 15/15 criteria scored with evidence by a reviewer other than the implementer.
-- Verdict follows M16.3 exactly; no score rounded up into a band.
-
-**Definition of Done:** rubric table, verdict, next sprint set `READY`.
-
----
-
 ## MOTION-28 — Build the approved design III: journey, lab, contact + panel
 
 **Status:** `DONE` (2026-12-01) — `HomeRecord.astro`, 27-still `CreativeLabTeaser.astro` row, `Contact.astro` visit card + `ngrowo.webp`; `ContactForm.tsx`, `contact-schema.ts`, `lab-teaser.ts` deleted.
@@ -75,7 +28,7 @@ follow-up sprint is created.
 
 ## MOTION-23 — Perception validation (real people)
 
-**Status:** `PLANNED` (added 2026-10-31, `RESEARCH.md` §8)
+**Status:** `READY` (2026-12-10, after MOTION-16 PASS — 8.75 / 10; added 2026-10-31, `RESEARCH.md` §8)
 **Priority:** P0 (release gate)
 **Objective:** Prove the impression lands with recruiters and developers.
 **Outcome:** Results of the §8.1 tests with ≥ 5 recruiters and ≥ 5 developers, and a PASS / LOOP verdict.
