@@ -220,7 +220,7 @@ test.describe("career spine — server-rendered shape", () => {
     });
     expect(byKind).toEqual({
       certification: CERT_CAP,
-      experience: 7,
+      experience: 8,
       honor: YEAR_ONLY_EVENTS,
       volunteering: 1,
     });
