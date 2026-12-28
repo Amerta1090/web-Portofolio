@@ -36,6 +36,7 @@ function toDecimalYear(d: { year: number; month: number | null }, isEnd: boolean
 
 function shortLabel(e: CareerEvent): string {
   const org = e.org ?? "";
+  if (org.includes("Sinergy")) return "PT Sinergy Informasi Pratama";
   if (org.includes("Ferswit")) return "Ferswit Indonesia";
   if (org.includes("AMIKOM")) return "AI Engineer, AMIKOM";
   if (org.includes("Forum Asisten")) return "Lab assistant";
@@ -108,8 +109,9 @@ const yearTicks = [2024, 2025, 2026].map((y) => ({
   </dl>
 
   <p class="record-statement">
-    From <b>IDCamp</b> in {startYear}, through <b>Samsung Innovation Campus</b>, <b>Bangkit</b> and{" "}
-    <b>AMIKOM</b>, to full-stack AI work at <b>Ferswit Indonesia</b> since May&nbsp;2026.
+    From <b>IDCamp</b> in {startYear}, through <b>Samsung Innovation Campus</b>, <b>Bangkit</b>,{" "}
+    <b>AMIKOM</b> and <b>Ferswit Indonesia</b>, to Applied AI work at{" "}
+    <b>PT Sinergy Informasi Pratama</b> since Dec&nbsp;2026.
   </p>
 
   <figure class="record-axis">

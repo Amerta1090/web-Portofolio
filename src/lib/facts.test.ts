@@ -115,7 +115,7 @@ describe("buildSiteFacts — certifications", () => {
 
 describe("buildSiteFacts — timeline", () => {
   it("counts the spine's two real kinds", () => {
-    expect(timelineKindCount("experience")).toBe(7);
+    expect(timelineKindCount("experience")).toBe(8);
     expect(timelineKindCount("certification")).toBe(TIMELINE_CERTIFICATION_LIMIT);
   });
 
@@ -181,7 +181,7 @@ describe("buildSiteFacts — profile", () => {
   it("derives years of experience from the experience dataset", () => {
     // Not read from profile.json: the earliest start to the latest closed end.
     // Ongoing roles contribute their start but not their end.
-    expect(facts.profile.yearsExperience).toBe(2);
+    expect(facts.profile.yearsExperience).toBe(3);
     expect(facts.profile.yearsExperience).toBeGreaterThan(0);
   });
 

@@ -4,7 +4,7 @@
     "category": "profile",
     "keywords": ["who", "are", "you", "name", "about", "yourself", "introduce"],
     "question": "Siapa kamu?",
-    "answer": "Aku Abdul Majid Ridwan Tyastonoatmaja — AI/ML Engineer & Systems Builder. Lulusan CS dari Universitas AMIKOM Yogyakarta dengan fokus pada machine learning, data science, dan intelligent systems. Berpengalaman 2 tahun di bidang AI/ML, IoT, dan full-stack development."
+    "answer": "Aku Abdul Majid Ridwan Tyastonoatmaja — AI/ML Engineer & Systems Builder. Lulusan CS dari Universitas AMIKOM Yogyakarta dengan fokus pada machine learning, data science, dan intelligent systems. Berpengalaman 3 tahun di bidang AI/ML, IoT, dan full-stack development."
   },
   {
     "id": "skills",
@@ -25,14 +25,14 @@
     "category": "experience",
     "keywords": ["experience", "work", "job", "career", "history", "position", "employed"],
     "question": "Pengalaman kerja kamu apa saja?",
-    "answer": "Pengalaman kerja: (1) Full-Stack Systems Engineer (AI & Automation) di Ferswit Indonesia — current, ERP, internal tools, automation, VPS infra; (2) AI Engineer di Program Studi Informatika AMIKOM — AI/ML solutions untuk riset; (3) Prompt AI Trainer di Aksoro — prompt engineering & model training; (4) Machine Learning Cohort di Bangkit Academy (Google/ Tokopedia/Gojek/Traveloka) — TensorFlow, NLP, computer vision; (5) Lab Assistant di Forum Asisten — instruksi lab untuk mahasiswa informatika."
+    "answer": "Pengalaman kerja: (1) Applied AI Engineer di PT Sinergy Informasi Pratama (Jakarta Barat) — current, membangun SIMS NEO (web & integrasi AI), agen AI dengan Gemini/Vertex AI/Google ADK, BigQuery Q&A agent, Document AI untuk RFQ & BAST, dan Model Armor; (2) Full-Stack Systems Engineer (AI & Automation) di Ferswit Indonesia — ERP, internal tools, automation, VPS infra; (3) AI Engineer di Program Studi Informatika AMIKOM — AI/ML solutions untuk riset; (4) Prompt AI Trainer di Aksoro — prompt engineering & model training; (5) Machine Learning Cohort di Bangkit Academy (Google/ Tokopedia/Gojek/Traveloka) — TensorFlow, NLP, computer vision; (6) Lab Assistant di Forum Asisten — instruksi lab untuk mahasiswa informatika."
   },
   {
     "id": "location",
     "category": "profile",
     "keywords": ["where", "location", "based", "live", "city", "address", "country", "tinggal", "domisili", "lokasi"],
     "question": "Kamu tinggal di mana?",
-    "answer": "Aku berlokasi di Tulungagung, East Java, Indonesia. Waktu zone: Asia/Jakarta (WIB)."
+    "answer": "Aku berlokasi di West Jakarta, Jakarta, Indonesia. Waktu zone: Asia/Jakarta (WIB)."
   },
   {
     "id": "certifications",
@@ -46,7 +46,7 @@
     "category": "profile",
     "keywords": ["available", "hire", "freelance", "opportunity", "collaboration", "work together", "contact"],
     "question": "Apakah kamu tersedia untuk kolaborasi atau pekerjaan?",
-    "answer": "Ya, aku terbuka untuk kolaborasi, freelance, dan peluang kerja. Saat ini aktif sebagai Full-Stack Systems Engineer (AI & Automation) di Ferswit Indonesia. Kontak: abdulmajidr708@gmail.com atau LinkedIn: linkedin.com/in/abdulmajidr708."
+    "answer": "Ya, aku terbuka untuk kolaborasi, freelance, dan peluang kerja. Saat ini aktif sebagai Applied AI Engineer di PT Sinergy Informasi Pratama (Jakarta Barat). Kontak: abdulmajidr708@gmail.com atau LinkedIn: linkedin.com/in/abdulmajidr708."
   },
   {
     "id": "contact",

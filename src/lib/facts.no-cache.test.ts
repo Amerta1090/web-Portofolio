@@ -42,9 +42,9 @@ describe("buildSiteFacts without a GitHub cache", () => {
     const facts = buildSiteFacts();
     expect(facts.projects.count).toBe(22);
     expect(facts.certifications.count).toBe(62);
-    expect(facts.timeline.count).toBe(22);
+    expect(facts.timeline.count).toBe(23);
     expect(facts.lab.count).toBe(27);
-    expect(facts.profile.yearsExperience).toBe(2);
+    expect(facts.profile.yearsExperience).toBe(3);
   });
 
   it("prints nothing that could read as a zero", () => {

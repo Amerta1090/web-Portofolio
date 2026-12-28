@@ -1,11 +1,41 @@
 [
   {
+    "id": "sinergy-informasi-pratama",
+    "company": "PT Sinergy Informasi Pratama",
+    "role": "Applied AI Engineer",
+    "type": "internship",
+    "start_date": "2026-12",
+    "end_date": null,
+    "location": "West Jakarta, Jakarta, Indonesia",
+    "highlights": [
+      "Building SIMS NEO web application (React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Supabase) and learning modern web architecture",
+      "Designing AI agent architecture (orchestrator and tools), prompt catalogs, and evaluation test sets with Gemini on Vertex AI and Google ADK",
+      "Leading development of a business data Q&A AI agent over BigQuery views and Google Chat app prototypes",
+      "Building automated RFQ and BAST document extraction pipelines using Gemini and Document AI for quotation and billing workflows",
+      "Hardening AI guardrails with Model Armor, running cross-team pilots, measuring cost per interaction, and collaborating in bi-weekly Scrum sprints"
+    ],
+    "technologies": [
+      "Gemini",
+      "Vertex AI",
+      "Google ADK",
+      "BigQuery",
+      "Document AI",
+      "Model Armor",
+      "React",
+      "TypeScript",
+      "Supabase",
+      "Tailwind CSS"
+    ],
+    "url": null,
+    "logo": "/images/logos/sinergy-informasi-pratama.png"
+  },
+  {
     "id": "ferswit",
     "company": "Ferswit Indonesia",
     "role": "Full-Stack Systems Engineer (AI & Automation)",
     "type": "full-time contract",
     "start_date": "2026-05",
-    "end_date": null,
+    "end_date": "2026-12",
     "location": "Tulungagung, East Java, Indonesia",
     "highlights": [
       "Developed ERP, internal tools, and automation workflows",

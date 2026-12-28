@@ -58,7 +58,7 @@ describe("respond — FAQ intent engine", () => {
 
   it("answers location question from faq", () => {
     const r = respond("di mana kamu tinggal?");
-    expect(r.text).toMatch(/Tulungagung/);
+    expect(r.text).toMatch(/West Jakarta/);
   });
 
   it("answers contact question from faq", () => {

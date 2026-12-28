@@ -163,17 +163,17 @@ describe("selectSpineCertifications", () => {
 });
 
 describe("buildCareerEvents — the real spine", () => {
-  it("carries 26 events across all four kinds", () => {
+  it("carries 27 events across all four kinds", () => {
     const byKind = Object.fromEntries(
       CAREER_EVENT_KINDS.map((kind) => [kind, realEvents.filter((e) => e.kind === kind).length]),
     );
     expect(byKind).toEqual({
-      experience: 7,
+      experience: 8,
       certification: TIMELINE_CERTIFICATION_LIMIT,
       honor: 3,
       volunteering: 1,
     });
-    expect(realEvents).toHaveLength(26);
+    expect(realEvents).toHaveLength(27);
     // Re-derived from the datasets, so editing the data cannot silently make
     // this expectation true.
     expect(byKind.experience).toBe(getExperience().length);
@@ -220,8 +220,8 @@ describe("buildCareerEvents — the real spine", () => {
   it("records an org for every real event, and reports the ongoing one", () => {
     expect(realEvents.filter((e) => e.org === null)).toEqual([]);
     const ongoing = realEvents.filter((e) => e.ongoing);
-    expect(ongoing.map((e) => e.id)).toEqual(["exp-ferswit"]);
-    expect(ongoing[0].periodLabel).toBe("May 2026 – Present");
+    expect(ongoing.map((e) => e.id)).toEqual(["exp-sinergy-informasi-pratama"]);
+    expect(ongoing[0].periodLabel).toBe("Dec 2026 – Present");
     expect(ongoing[0].end).toBeNull();
   });
 
@@ -237,7 +237,7 @@ describe("buildCareerEvents — the real spine", () => {
   it("orders newest first and never reorders when the input order changes", () => {
     const keys = realEvents.map((e) => e.date.sortKey);
     expect([...keys].sort((a, b) => b - a)).toEqual(keys);
-    expect(realEvents[0].id).toBe("exp-ferswit");
+    expect(realEvents[0].id).toBe("exp-sinergy-informasi-pratama");
     expect(realEvents.at(-1)?.id).toBe("exp-idcamp");
 
     const reversed = buildCareerEventsReversed();
@@ -253,7 +253,7 @@ describe("buildCareerEvents — the real spine", () => {
   it("groups by year, newest first", () => {
     expect(yearTicks(realEvents)).toEqual([2026, 2025, 2024, 2023]);
     expect(groupEventsByYear(realEvents).map((g) => [g.year, g.events.length])).toEqual([
-      [2026, 2],
+      [2026, 3],
       [2025, 16],
       [2024, 7],
       [2023, 1],

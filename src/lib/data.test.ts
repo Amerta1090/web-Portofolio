@@ -36,7 +36,7 @@ describe("getFaq", () => {
     // disagrees with the dataset, and this asserts the same rule from the
     // render side.
     expect(answers).toContain(String(getCertifications().length));
-    expect(answers).toMatch(/Tulungagung/);
+    expect(answers).toMatch(/West Jakarta/);
     expect(answers).toMatch(/abdulmajidr708@gmail\.com/);
   });
 });

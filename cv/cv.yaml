@@ -1,7 +1,7 @@
 cv:
   name: Abdul Majid Ridwan Tyastonoatmaja
-  headline: Full-Stack AI Engineer — Business Systems, ML & Automation
-  location: Tulungagung, East Java, Indonesia
+  headline: Applied AI & Full-Stack Engineer — AI Agents, ML & Business Systems
+  location: West Jakarta, Jakarta, Indonesia
   email: abdulmajidr708@gmail.com
   phone: "+62 859-2745-0991"
   website: https://portfolio.abdulmajidr708.workers.dev/
@@ -12,18 +12,26 @@ cv:
       username: Amerta1090
   sections:
     summary:
-      - "Full-stack engineer (S.Kom. 2026, GPA 3.99) and sole developer at Ferswit Indonesia, extending the inherited warehouse system used by ~20 staff and running the sales, marketing and automation services around it. Builds ML end to end in research and competition work: a hybrid-RAG thesis (ARCADIA 2026, 2nd place) and SweetLife (AMICTA 2025 AI winner)."
+      - "Applied AI and full-stack engineer (S.Kom. 2026, GPA 3.99), currently building SIMS NEO and AI agents at PT Sinergy Informasi Pratama. Previously sole developer at Ferswit Indonesia running warehouse, sales and automation services for ~20 staff. Builds ML end to end: a hybrid-RAG thesis (ARCADIA 2026, 2nd place) and SweetLife (AMICTA 2025 AI winner)."
     experience:
+      - company: PT Sinergy Informasi Pratama
+        position: Applied AI Engineer (Internship)
+        start_date: 2026-12
+        end_date: present
+        location: West Jakarta
+        highlights:
+          - Building SIMS NEO web app (React, TypeScript, Vite, Tailwind CSS, Supabase) and integrating AI agent workflows for Lead-to-Cash operations.
+          - Leading a BigQuery business data Q&A agent with Gemini (Vertex AI) and Google ADK, backed by a 50-question evaluation test set and Google Chat prototypes.
+          - Building RFQ and BAST document extraction with Gemini and Document AI, plus Model Armor guardrails and interaction-cost tracking in 2-week Scrum sprints.
       - company: Ferswit Indonesia
         position: Full-Stack Systems Engineer (AI & Automation)
         start_date: 2026-05
-        end_date: present
+        end_date: 2026-12
         location: Tulungagung
         highlights:
-          - "Took over the existing company WMS (Node.js/Express, React, PostgreSQL) used by ~20 staff across 3 warehouses and added inter-entity stock transfers with debt settlement, a searchable purchase-order list and a point-of-sale module."
-          - Built the marketing and reseller-management modules as a Django + PostgreSQL service, both in daily use; set up ERPNext HRMS for HR records.
-          - "Replaced three manual routines with Celery jobs (daily off-site database backups, marketing-record sync to Google Sheets via the Sheets API, TikTok video-stats collection), saving an estimated 30 minutes of manual work a day."
-          - Deployed and operated every service alone on the production VPS as Docker containers.
+          - "Extended the company WMS (Node.js/Express, React, PostgreSQL) for ~20 staff across 3 warehouses with inter-entity stock transfers, debt settlement, searchable POs and POS."
+          - Built daily-use marketing and reseller-management modules (Django + PostgreSQL), set up ERPNext HRMS, and operated all services on a production VPS via Docker.
+          - "Replaced 3 manual routines with Celery jobs (daily off-site DB backups, Google Sheets sync, TikTok stats collection), saving ~30 minutes of manual work daily."
       - company: Informatics Study Program, Universitas AMIKOM
         position: AI Engineer (Part-time)
         start_date: 2024-11
@@ -44,9 +52,8 @@ cv:
         end_date: 2026-06
         location: Personal
         highlights:
-          - Built a Django + PostgreSQL app that forecasts the Indonesia Composite Index and USD/IDR 7, 30 and 90 days ahead with Prophet on ~10 years of data, with trend and seasonality decomposition.
-          - Automated weekly retraining (GitHub Actions cron, Celery Beat), versioning every model and promoting the lowest-MAE one; 9 unit tests, 6 JSON API endpoints, Docker.
-          - "Backtested over 11 rolling origins (2024 – 2026): Prophet did not beat a naive last-value baseline (90-day MAPE 7.4% vs 5.0% on IHSG, 1.8% vs 1.7% on USD/IDR); the dashboard shows forecasts as confidence bands, not price targets."
+          - Built a Django + PostgreSQL app forecasting IHSG and USD/IDR 7/30/90 days ahead with Prophet (~10 years of data), automated weekly retraining (GitHub Actions, Celery Beat), 9 unit tests, 6 API endpoints and Docker.
+          - "Backtested over 11 rolling origins (2024 – 2026): Prophet trailed a naive baseline (90-day MAPE 7.4% vs 5.0% IHSG, 1.8% vs 1.7% USD/IDR); dashboard renders confidence bands, not price targets."
       - name: "[NyatetDuwit: Offline-First Finance PWA](https://nyatet-duwit.abdulmajidr708.workers.dev/)"
         start_date: 2026-05
         end_date: present
@@ -68,11 +75,11 @@ cv:
       - bullet: "2nd Place, IoT, Ignition Informatics 2024: Smart Laundry Bin, an ESP8266 load and detergent monitor"
     skills:
       - label: Backend & data
-        details: Python, Django, Node.js / Express, PostgreSQL, SQL, Celery + Redis, REST APIs
+        details: Python, Django, Node.js / Express, PostgreSQL, BigQuery, Supabase, SQL, Celery + Redis, REST APIs
       - label: Frontend
-        details: React, JavaScript, Tailwind CSS, Chart.js, PWA / IndexedDB
+        details: React, TypeScript, JavaScript, Tailwind CSS, Vite, Chart.js, PWA / IndexedDB
       - label: AI / ML
-        details: RAG, LLMs, embeddings / vector search, TensorFlow, Prophet / time series, clustering
+        details: AI Agents (Vertex AI, Google ADK), Gemini, Document AI, Model Armor, RAG, LLMs, TensorFlow, Prophet
       - label: Ops & tools
         details: Docker, Linux / VPS, Git, GitHub Actions, ERPNext, Google Sheets API, Pinecone
       - label: Languages
@@ -84,34 +91,34 @@ design:
   theme: engineeringresumes
   page:
     size: a4
-    top_margin: 1.3cm
-    bottom_margin: 1.2cm
-    left_margin: 1.5cm
-    right_margin: 1.5cm
+    top_margin: 1.0cm
+    bottom_margin: 1.0cm
+    left_margin: 1.4cm
+    right_margin: 1.4cm
     show_top_note: false
     show_footer: false
   typography:
-    line_spacing: 0.5em
+    line_spacing: 0.48em
     font_size:
-      body: 9.6pt
-      name: 22pt
-      headline: 10.5pt
-      connections: 9pt
-      section_titles: 11.5pt
+      body: 9.2pt
+      name: 21pt
+      headline: 10pt
+      connections: 8.8pt
+      section_titles: 11pt
   links:
     show_external_link_icon: false
   header:
-    space_below_name: 0.25cm
-    space_below_headline: 0.2cm
-    space_below_connections: 0.2cm
+    space_below_name: 0.2cm
+    space_below_headline: 0.15cm
+    space_below_connections: 0.18cm
     connections:
       phone_number_format: international
   section_titles:
-    space_above: 0.4cm
-    space_below: 0.15cm
+    space_above: 0.3cm
+    space_below: 0.12cm
   sections:
-    space_between_regular_entries: 0.22cm
-    space_between_text_based_entries: 0.1cm
+    space_between_regular_entries: 0.16cm
+    space_between_text_based_entries: 0.08cm
   entries:
     date_and_location_width: 3.6cm
     highlights:

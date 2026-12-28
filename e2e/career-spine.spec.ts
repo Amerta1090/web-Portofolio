@@ -314,7 +314,7 @@ test.describe("career spine — server-rendered shape", () => {
     // And the ongoing experience keeps its "Present" tail.
     const ongoing = await page
       .locator(
-        "#career li[data-career-id='career-exp-ferswit'], #career li[data-career-id='exp-ferswit']",
+        "#career li[data-career-id='career-exp-sinergy-informasi-pratama'], #career li[data-career-id='exp-sinergy-informasi-pratama']",
       )
       .first()
       .innerText();
