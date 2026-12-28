@@ -651,9 +651,9 @@ test.describe("Sprint 5 — evidence surfaces without JavaScript", () => {
 
     // Featured evidence: the three flagship stacked cards are readable without JS.
     await expect(page.locator("#projects [data-flagship-card]")).toHaveCount(3);
-    // Journey highlights: the six experience records, each with a <time> year.
-    await expect(page.locator("#journey li[data-career-kind]")).toHaveCount(6);
-    await expect(page.locator("#journey time[datetime]")).toHaveCount(6);
+    // Journey highlights: the seven experience records, each with a <time> year.
+    await expect(page.locator("#journey li[data-career-kind]")).toHaveCount(7);
+    await expect(page.locator("#journey time[datetime]")).toHaveCount(7);
 
     // Reading order is document order: projects → journey.
     const tops = await page.evaluate(() =>
@@ -685,8 +685,8 @@ test.describe("Sprint 5 — evidence surfaces without JavaScript", () => {
     await page.goto("/about");
 
     // The canonical career list, unchanged from the measured Sprint 1 shape.
-    await expect(page.locator("#career li[data-career-kind]")).toHaveCount(26);
-    await expect(page.locator("#career time[datetime]")).toHaveCount(29);
+    await expect(page.locator("#career li[data-career-kind]")).toHaveCount(27);
+    await expect(page.locator("#career time[datetime]")).toHaveCount(31);
     await expect(page.locator("#career li[data-career-year]")).toHaveCount(4);
     // Certifications: one native <details> per issuer, and the data-derived
     // total in the section subtitle (the filter input above it is inert without

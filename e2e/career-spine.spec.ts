@@ -27,8 +27,8 @@ import { waitForIslandHydration } from "./hydration";
  * of pinning instead of deriving.
  */
 
-/** Events the spine must render: 7 experience + 15 certifications + 3 honors + 1 volunteering. */
-const EVENT_COUNT = 26;
+/** Events the spine must render: 8 experience + 15 certifications + 3 honors + 1 volunteering. */
+const EVENT_COUNT = 27;
 /** The certification cap in `src/lib/creative/career-spine.ts`. */
 const CERT_CAP = 15;
 /** Honors carry a bare year, which has no valid `<time datetime>` (DEVIASI 4). */
@@ -40,7 +40,7 @@ const YEARS = [2026, 2025, 2024, 2023];
  * (`CAREER_HIGHLIGHT_EXCLUDED_TYPE`), in spine order — six records in three
  * year groups.
  */
-const HIGHLIGHT_COUNT = 6;
+const HIGHLIGHT_COUNT = 7;
 const HIGHLIGHT_YEARS = [2026, 2024, 2023];
 /**
  * Width at which `client:media="(min-width: 1024px)"` hydrates, and the rail
@@ -444,7 +444,7 @@ test.describe("career spine — island hydration", () => {
     // count is read out rather than assumed: year followed by count, no space.
     expect(
       await steps.evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim())),
-    ).toEqual(["20262", "202516", "20247", "20231"]);
+    ).toEqual(["20263", "202516", "20247", "20231"]);
     expect(
       await steps.evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute("data-career-step")),
