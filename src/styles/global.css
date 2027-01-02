@@ -495,3 +495,58 @@ pre {
     object-position: 72% 50%;
   }
 }
+
+/* ── Pointer spotlight & border rim glow (0 idle RAF, CSS-var driven) ── */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --spotlight-x: 50%;
+  --spotlight-y: 50%;
+  --spotlight-rgb: var(--color-brand-rgb);
+}
+
+.spotlight-card::before,
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out, ease-out);
+}
+
+.spotlight-card::before {
+  background: radial-gradient(
+    260px circle at var(--spotlight-x) var(--spotlight-y),
+    rgb(var(--spotlight-rgb) / 0.12),
+    transparent 70%
+  );
+}
+
+.spotlight-card::after {
+  padding: 1px;
+  background: radial-gradient(
+    220px circle at var(--spotlight-x) var(--spotlight-y),
+    rgb(var(--spotlight-rgb) / 0.45),
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover::before,
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card::before,
+  .spotlight-card::after {
+    display: none;
+  }
+}

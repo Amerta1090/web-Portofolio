@@ -1,3 +1,4 @@
+import type { CSSProperties, PointerEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useFilterStore } from "../lib/useFilterStore";
 
@@ -33,6 +34,14 @@ const CATEGORIES = [
   { value: "cli", label: "CLI" },
   { value: "devops", label: "DevOps" },
 ];
+
+const CATEGORY_SPOTLIGHT_RGB: Record<string, string> = {
+  ml: "var(--color-data-ml-rgb)",
+  web: "var(--color-data-web-rgb)",
+  iot: "var(--color-data-iot-rgb)",
+  cli: "var(--color-data-cli-rgb)",
+  devops: "var(--color-data-devops-rgb)",
+};
 
 export default function ProjectFilter({ projects, baseUrl }: Props) {
   const activeCategory = useFilterStore((s) => s.activeCategory);
@@ -82,6 +91,14 @@ export default function ProjectFilter({ projects, baseUrl }: Props) {
     updateUrl(activeCategory, q);
   };
 
+  const handleCardPointerMove = useCallback((e: PointerEvent<HTMLAnchorElement>) => {
+    if (e.pointerType !== "mouse") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--spotlight-x", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--spotlight-y", `${e.clientY - rect.top}px`);
+  }, []);
+
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3 mb-6">
@@ -118,43 +135,54 @@ export default function ProjectFilter({ projects, baseUrl }: Props) {
         </div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((project) => (
-            <a
-              key={project.title}
-              href={project.href}
-              className="block bg-bg-secondary border border-border rounded-xl hover:-translate-y-0.5 transition-all duration-200 p-6 group"
-            >
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <h3 className="text-lg font-semibold text-text-primary line-clamp-2">
-                  {project.title}
-                </h3>
-                {project.category && (
-                  <span className="inline-flex items-center px-2 py-0.5 text-xs bg-brand/10 text-brand rounded-full shrink-0">
-                    {project.category.toUpperCase()}
-                  </span>
+          {filtered.map((project) => {
+            const spotlightRgb = project.category
+              ? CATEGORY_SPOTLIGHT_RGB[project.category]
+              : undefined;
+            return (
+              <a
+                key={project.title}
+                href={project.href}
+                onPointerMove={handleCardPointerMove}
+                style={
+                  spotlightRgb ? ({ "--spotlight-rgb": spotlightRgb } as CSSProperties) : undefined
+                }
+                className="spotlight-card block bg-bg-secondary border border-border rounded-xl hover:-translate-y-0.5 transition-all duration-200 p-6 group"
+              >
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <h3 className="text-lg font-semibold text-text-primary line-clamp-2">
+                    {project.title}
+                  </h3>
+                  {project.category && (
+                    <span className="inline-flex items-center px-2 py-0.5 text-xs bg-brand/10 text-brand rounded-full shrink-0">
+                      {project.category.toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <p className="text-text-secondary text-base line-clamp-3 mb-3">
+                  {project.description}
+                </p>
+                {project.period && (
+                  <p className="text-xs text-text-secondary mb-3">{project.period}</p>
                 )}
-              </div>
-              <p className="text-text-secondary text-base line-clamp-3 mb-3">{project.description}</p>
-              {project.period && (
-                <p className="text-xs text-text-secondary mb-3">{project.period}</p>
-              )}
-              <div className="flex flex-wrap gap-1.5">
-                {project.skills.slice(0, 3).map((skill) => (
-                  <span
-                    key={skill}
-                    className="inline-flex items-center px-2.5 py-0.5 text-xs bg-bg-tertiary text-text-secondary rounded-full"
-                  >
-                    {skill}
-                  </span>
-                ))}
-                {project.skills.length > 3 && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 text-xs bg-bg-tertiary text-text-secondary rounded-full">
-                    +{project.skills.length - 3}
-                  </span>
-                )}
-              </div>
-            </a>
-          ))}
+                <div className="flex flex-wrap gap-1.5">
+                  {project.skills.slice(0, 3).map((skill) => (
+                    <span
+                      key={skill}
+                      className="inline-flex items-center px-2.5 py-0.5 text-xs bg-bg-tertiary text-text-secondary rounded-full"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                  {project.skills.length > 3 && (
+                    <span className="inline-flex items-center px-2.5 py-0.5 text-xs bg-bg-tertiary text-text-secondary rounded-full">
+                      +{project.skills.length - 3}
+                    </span>
+                  )}
+                </div>
+              </a>
+            );
+          })}
         </div>
       )}
     </div>
