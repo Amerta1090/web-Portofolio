@@ -1,10 +1,10 @@
 # Motion Programme — Status
 
-**Last updated:** 2026-12-10 · History: `archive/STATUS-history.md` (not read at resume).
+**Last updated:** 2027-01-02 · History: `archive/STATUS-history.md` (not read at resume).
 
 ## Now
 - **Last DONE:** MOTION-16 (2026-12-10) — Rating gate (KKM 8.5) **PASS**: independent cold-start subagent scored all 20 criteria (`RESEARCH.md` §7.1 + §8.2) at **8.75 / 10** four-area (Visual 7 · Assets 9 · Motion 10 · Narrative 9; legacy 3-area **8.65 / 10**; up from 3.85 / 5.05 baseline). Evidence bundle in `.opencode/m16-bundle/` (64 screenshots @375/1440/2560, `measure:routes`, `measure:runtime`, 2× MotionScore S-tier 88/100, image/provenance/above-fold probes, `inspect.mjs`, `impeccable detect`).
-- **Active / next:** **MOTION-23 `READY`** — Perception validation (real people: ≥ 5 recruiters + ≥ 5 developers). Spec: `SPRINT_PLAN.md` `## MOTION-23`.
+- **Active / next:** **MOTION-23 `IN_PROGRESS`** — Perception validation (real people: ≥ 5 recruiters + ≥ 5 developers). **M23.1 done** (`docs/motion/MOTION-23-SCRIPT.md` + `RESEARCH.md` §8.1.1 results table); **awaiting M23.2** (owner recruits participants & collects responses). Spec: `SPRINT_PLAN.md` `## MOTION-23`.
 - **Order after:** MOTION-10 (programme release) once MOTION-23 passes. Any miss loops as `MOTION-L*`.
 
 ## Baseline (measured at MOTION-16 close, post-audit `8ce67eb`)

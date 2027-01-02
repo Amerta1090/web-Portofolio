@@ -467,6 +467,23 @@ phone both represented. Free tooling (Google Forms + screen-share, or any
 | Developers: "Would you bookmark or share it?" | ≥ 3 of 5 yes; "which detail impressed you?" yields ≥ 3 distinct concrete answers |
 | Motion check: "Did anything feel slow, distracting, or nauseating?" | ≤ 1 participant per group says yes |
 
+#### 8.1.1 MOTION-23 results (awaiting M23.2 responses)
+
+Script, neutral invitations, async form blueprint, and raw response log: `docs/motion/MOTION-23-SCRIPT.md` (prepared in M23.1).
+
+| Test | Threshold | Result | Pass? |
+| --- | --- | --- | --- |
+| Sample | ≥ 5 recruiters + ≥ 5 developers (desktop + phone) | `TODO` | `TODO` |
+| 5-second role | ≥ 80 % | `TODO` | `TODO` |
+| 5-second project recall | ≥ 60 % | `TODO` | `TODO` |
+| First-click ("best work") | ≥ 80 % correct, median < 10 s | `TODO` | `TODO` |
+| Word choice — positive | `professional` ≥ 70 %; `impressive` or `memorable` ≥ 60 % | `TODO` | `TODO` |
+| Word choice — negative | `overwhelming` ≤ 20 %; `cluttered` ≤ 20 %; `generic` ≤ 20 % | `TODO` | `TODO` |
+| Recruiters shortlist | ≥ 4 / 5 yes | `TODO` | `TODO` |
+| Developers bookmark + concrete details | ≥ 3 / 5 yes; ≥ 3 distinct concrete answers | `TODO` | `TODO` |
+| Motion comfort | ≤ 1 yes per group | `TODO` | `TODO` |
+| **Verdict (M23.4)** | All thresholds met → MOTION-10 READY; else `MOTION-L*` | `TODO` | `TODO` |
+
 ### 8.2 Narrative & structure area (added to the §7 rubric)
 
 | # | Criterion | 0 | 1 | 2 |

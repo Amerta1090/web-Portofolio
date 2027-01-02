@@ -28,7 +28,7 @@ Completed sprint sections live in `archive/SPRINT_PLAN-done.md`. Find the active
 
 ## MOTION-23 — Perception validation (real people)
 
-**Status:** `READY` (2026-12-10, after MOTION-16 PASS — 8.75 / 10; added 2026-10-31, `RESEARCH.md` §8)
+**Status:** `IN_PROGRESS` (M23.1 done 2027-01-02; awaiting M23.2 owner recruitment & real-participant responses; added 2026-10-31, `RESEARCH.md` §8)
 **Priority:** P0 (release gate)
 **Objective:** Prove the impression lands with recruiters and developers.
 **Outcome:** Results of the §8.1 tests with ≥ 5 recruiters and ≥ 5 developers, and a PASS / LOOP verdict.
@@ -39,7 +39,7 @@ Completed sprint sections live in `archive/SPRINT_PLAN-done.md`. Find the active
 **Exclusions:** no product change inside this sprint; findings become loop sprints.
 
 **Tasks**
-- [ ] M23.1 Prepare the script (5-second test, first-click, word choice, shortlist/bookmark questions, motion comfort) and a neutral invitation text.
+- [x] M23.1 Prepare the script (5-second test, first-click, word choice, shortlist/bookmark questions, motion comfort) and a neutral invitation text (`docs/motion/MOTION-23-SCRIPT.md` + `RESEARCH.md` §8.1.1 results table).
 - [ ] M23.2 Owner recruits participants (≥ 5 per group, desktop + phone); run sessions or async forms.
 - [ ] M23.3 Score against §8.1; quote the concrete details people remembered.
 - [ ] M23.4 Verdict: all thresholds met → MOTION-10 READY. Any miss → create loop sprints (MOTION-L1, L2, …) each naming the failed measurement, then re-run MOTION-16 and MOTION-23.
