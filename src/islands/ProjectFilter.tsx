@@ -147,10 +147,10 @@ export default function ProjectFilter({ projects, baseUrl }: Props) {
                 style={
                   spotlightRgb ? ({ "--spotlight-rgb": spotlightRgb } as CSSProperties) : undefined
                 }
-                className="spotlight-card block bg-bg-secondary border border-border rounded-xl hover:-translate-y-0.5 transition-all duration-200 p-6 group"
+                className="spotlight-card block no-underline hover:no-underline bg-bg-secondary border border-border rounded-xl hover:-translate-y-0.5 transition-all duration-200 p-6 group"
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <h3 className="text-lg font-semibold text-text-primary line-clamp-2">
+                  <h3 className="text-lg font-semibold text-text-primary line-clamp-2 group-hover:underline decoration-1 underline-offset-4">
                     {project.title}
                   </h3>
                   {project.category && (

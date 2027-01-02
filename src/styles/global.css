@@ -503,6 +503,13 @@ pre {
   --spotlight-x: 50%;
   --spotlight-y: 50%;
   --spotlight-rgb: var(--color-brand-rgb);
+  --spotlight-fill-alpha: 0.17;
+  --spotlight-rim-alpha: 0.58;
+}
+
+.dark .spotlight-card {
+  --spotlight-fill-alpha: 0.12;
+  --spotlight-rim-alpha: 0.45;
 }
 
 .spotlight-card::before,
@@ -519,7 +526,7 @@ pre {
 .spotlight-card::before {
   background: radial-gradient(
     260px circle at var(--spotlight-x) var(--spotlight-y),
-    rgb(var(--spotlight-rgb) / 0.12),
+    rgb(var(--spotlight-rgb) / var(--spotlight-fill-alpha)),
     transparent 70%
   );
 }
@@ -528,7 +535,7 @@ pre {
   padding: 1px;
   background: radial-gradient(
     220px circle at var(--spotlight-x) var(--spotlight-y),
-    rgb(var(--spotlight-rgb) / 0.45),
+    rgb(var(--spotlight-rgb) / var(--spotlight-rim-alpha)),
     transparent 70%
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
